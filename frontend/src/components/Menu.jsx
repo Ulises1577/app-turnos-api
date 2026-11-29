@@ -7,37 +7,37 @@ export default function Menu({ visible = true }) {
     return (
         <nav
             style={{
-                backgroundColor: '#34495e',
+                backgroundColor: '#2C2A21',
                 width: '180px',
-                padding: '20px 10px',
+                padding: '24px 12px',
                 display: visible ? 'flex' : 'none',
                 flexDirection: 'column',
                 gap: '8px',
-                borderRight: '2px solid #2c3e50'
+                borderRight: '1px solid #837D63'
             }}
         >
-            <div style={{ color: '#ecf0f1', padding: '0 10px 10px', fontSize: '0.8rem', textTransform: 'uppercase', borderBottom: '1px solid #4a627a' }}>
-                Navegación
+            <div style={{ color: '#837D63', padding: '0 8px 10px', fontSize: '0.75rem', textTransform: 'uppercase', borderBottom: '1px solid #837D63', letterSpacing: '1px' }}>
+                Menú Interno
             </div>
 
-            <div style={{ backgroundColor: '#2c3e50', padding: '8px', borderRadius: '4px' }}>
-                <MenuItem to="/">🏠 Inicio</MenuItem>
+            <div style={{ backgroundColor: '#3d3a2e', padding: '8px', borderRadius: '4px' }}>
+                <MenuItem to="/">🌐 Sitio Web</MenuItem>
             </div>
-            <div style={{ backgroundColor: '#2c3e50', padding: '8px', borderRadius: '4px' }}>
+            <div style={{ backgroundColor: '#3d3a2e', padding: '8px', borderRadius: '4px' }}>
                 <MenuItem to="/turnos">📅 Turnos</MenuItem>
             </div>
-            <div style={{ backgroundColor: '#2c3e50', padding: '8px', borderRadius: '4px' }}>
+            <div style={{ backgroundColor: '#3d3a2e', padding: '8px', borderRadius: '4px' }}>
                 <MenuItem to="/servicios">✂️ Servicios</MenuItem>
             </div>
 
             {currentUser?.role === 'admin' && (
-                <div style={{ backgroundColor: '#2c3e50', padding: '8px', borderRadius: '4px' }}>
+                <div style={{ backgroundColor: '#3d3a2e', padding: '8px', borderRadius: '4px' }}>
                     <MenuItem to="/users">👥 Usuarios</MenuItem> 
                 </div>
             )}
 
-            <div style={{ backgroundColor: '#2c3e50', padding: '8px', borderRadius: '4px', marginTop: '15px' }}>
-                <MenuItem to="/login">🔑 {currentUser ? 'Cambiar Cuenta' : 'Ingresar'}</MenuItem> 
+            <div style={{ backgroundColor: '#3d3a2e', padding: '8px', borderRadius: '4px', marginTop: '16px' }}>
+                <MenuItem to="/login">🔑 {currentUser ? 'Cambiar Rol' : 'Ingresar'}</MenuItem> 
             </div>
         </nav>
     );

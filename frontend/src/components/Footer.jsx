@@ -2,15 +2,15 @@ export default function Footer() {
     return (
         <footer
             style={{
-                backgroundColor: '#2c3e50',
-                color: '#bdc3c7',
-                padding: '10px 20px',
+                backgroundColor: '#2C2A21',
+                color: '#837D63',
+                padding: '14px 20px',
                 textAlign: 'center',
                 fontSize: '0.85rem',
-                borderTop: '1px solid #1a252f'
+                borderTop: '1px solid #837D63'
             }}
         >
-            Desarrollo de Aplicativos - Trabajo Final: Sistema de Turnos para Peluquerías y Barberías
+            Black Fade Barbería © 2026 - Trabajo Final de Desarrollo de Aplicativos
         </footer>
     );
 }

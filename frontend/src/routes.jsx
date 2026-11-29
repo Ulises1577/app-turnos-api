@@ -10,17 +10,18 @@ import Services from './pages/Services';
 
 const routes = [
     {
+        // 1. Landing Page pública de Black Fade a pantalla completa
         path: '/',
+        element: <Home />,
+    },
+    {
+        // 2. Sistema interno y panel de gestión envuelto en MainLayout
         element: (
             <MainLayout>
                 <Outlet />
             </MainLayout>
         ),
         children: [
-            {
-                path: '/',
-                element: <Home />,
-            },
             {
                 path: '/turnos',
                 element: <Turnos />,

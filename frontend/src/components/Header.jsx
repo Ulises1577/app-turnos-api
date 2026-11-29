@@ -1,4 +1,3 @@
-
 import { useNavigate } from 'react-router-dom';
 import useApi from '../services/useApi';
 
@@ -14,35 +13,40 @@ export default function Header() {
     return (
         <header 
             style={{ 
-                backgroundColor: '#2c3e50', 
-                color: '#ffffff',
-                padding: '12px 20px',
+                backgroundColor: '#2C2A21', 
+                color: '#F0F1D9',
+                padding: '14px 24px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                borderBottom: '2px solid #1a252f'
+                borderBottom: '2px solid #837D63'
             }}
         >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ fontSize: '1.4rem' }}>💈</span>
-                <span style={{ fontWeight: 'bold', fontSize: '1.2rem' }}>
-                    Gestión de Turnos - Barbería & Peluquería
+            <div 
+                style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
+                onClick={() => navigate('/')}
+            >
+                <span style={{ fontWeight: '800', fontSize: '1.3rem', letterSpacing: '1px' }}>
+                    Black Fade
+                </span>
+                <span style={{ color: '#837D63', fontSize: '0.9rem' }}>
+                    | Panel de Gestión
                 </span>
             </div>
 
             <div>
                 {currentUser ? (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span>
-                            Usuario: <strong>{currentUser.username}</strong>
+                        <span style={{ fontSize: '0.9rem' }}>
+                            {currentUser.username}
                         </span>
                         <span 
                             style={{ 
-                                backgroundColor: currentUser.role === 'admin' ? '#e74c3c' : currentUser.role === 'barber' ? '#f39c12' : '#27ae60',
-                                color: '#ffffff',
+                                backgroundColor: '#837D63',
+                                color: '#F0F1D9',
                                 padding: '3px 8px',
                                 borderRadius: '4px',
-                                fontSize: '0.85rem',
+                                fontSize: '0.8rem',
                                 fontWeight: 'bold',
                                 textTransform: 'uppercase'
                             }}
@@ -52,28 +56,26 @@ export default function Header() {
                         <button 
                             onClick={handleLogout}
                             style={{
-                                backgroundColor: '#c0392b',
-                                color: '#ffffff',
+                                backgroundColor: '#837D63',
+                                color: '#F0F1D9',
                                 border: 'none',
                                 padding: '6px 12px',
                                 borderRadius: '4px',
                                 cursor: 'pointer',
-                                fontWeight: 'bold'
+                                fontWeight: 'bold',
+                                fontSize: '0.8rem'
                             }}
                         >
-                            Cerrar Sesión
+                            Salir
                         </button>
                     </div>
                 ) : (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#bdc3c7', fontSize: '0.9rem' }}>
-                            Sin sesión activa
-                        </span>
                         <button
                             onClick={() => navigate('/login')}
                             style={{
-                                backgroundColor: '#3498db',
-                                color: '#ffffff',
+                                backgroundColor: '#837D63',
+                                color: '#F0F1D9',
                                 border: 'none',
                                 padding: '6px 14px',
                                 borderRadius: '4px',
@@ -81,7 +83,7 @@ export default function Header() {
                                 fontWeight: 'bold'
                             }}
                         >
-                            Iniciar Sesión
+                            Ingresar
                         </button>
                     </div>
                 )}

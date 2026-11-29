@@ -9,7 +9,9 @@ export default function MainLayout({ children }) {
                 minHeight: '100vh',
                 display: 'flex',
                 flexDirection: 'column',
-                fontFamily: 'Arial, sans-serif'
+                fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+                backgroundColor: '#F0F1D9',
+                color: '#2C2A21'
             }}
         >
             <Header />
@@ -25,9 +27,9 @@ export default function MainLayout({ children }) {
 
                 <main 
                     style={{ 
-                        backgroundColor: '#f5f6fa',
+                        backgroundColor: '#F0F1D9',
                         flex: 1,
-                        padding: '24px',
+                        padding: '28px',
                         overflowY: 'auto'
                     }}
                 >

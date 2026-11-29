@@ -1,16 +1,15 @@
+html {
+    scroll-behavior: smooth;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
     margin: 0;
     padding: 0;
-}
-
-nav a {
-    display: block;
-    text-decoration: none;
-    padding: .2em 1em;
-    color: black;
-
-}
-
-nav a:hover {
-    background-color: aqua;
+    background-color: #F0F1D9;
+    color: #2C2A21;
+    font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
