@@ -1,4 +1,8 @@
-### 1. LOGIN DE ADMINISTRADOR
+### ========================================================
+### 1. LOGINS Y AUTENTICACIÓN POR ROL
+### ========================================================
+
+### 1.1 Login de Administrador
 # @name loginAdmin
 POST http://localhost:3000/login
 Content-Type: application/json
@@ -8,82 +12,168 @@ Content-Type: application/json
     "password": "admin"
 }
 
-###
+### 1.2 Login de Barbero (Matías)
+# @name loginBarbero
+POST http://localhost:3000/login
+Content-Type: application/json
 
-### 2. CREAR NUEVO USUARIO (Usando el token del Login)
-POST http://localhost:3000/users
+{
+    "username": "barbero_matias",
+    "password": "barbero123"
+}
+
+### 1.3 Login de Cliente (Carlos)
+# @name loginCliente
+POST http://localhost:3000/login
+Content-Type: application/json
+
+{
+    "username": "cliente_carlos",
+    "password": "cliente123"
+}
+
+### ========================================================
+### 2. REGISTRO PÚBLICO DE CLIENTES Y PERFILES
+### ========================================================
+
+### 2.1 Registro público de un nuevo cliente (No requiere token previo)
+POST http://localhost:3000/users/register
+Content-Type: application/json
+
+{
+    "username": "cliente_nuevo_1",
+    "displayName": "Lucas Benítez",
+    "email": "lucas_b@correo.com",
+    "phone": "+5491144556677",
+    "password": "cliente123"
+}
+
+### 2.2 Ver perfil del usuario autenticado (/users/me)
+GET http://localhost:3000/users/me
+Authorization: {{loginCliente.response.headers.Authorization}}
+
+### 2.3 Obtener lista de barberos/profesionales disponibles
+GET http://localhost:3000/users/barbers
+Authorization: {{loginCliente.response.headers.Authorization}}
+
+
+### ========================================================
+### 3. CATÁLOGO DE SERVICIOS
+### ========================================================
+
+### 3.1 Listar servicios activos (Para clientes y profesionales)
+GET http://localhost:3000/services
+Authorization: {{loginCliente.response.headers.Authorization}}
+
+### 3.2 Crear nuevo servicio (Solo Admin)
+POST http://localhost:3000/services
 Content-Type: application/json
 Authorization: {{loginAdmin.response.headers.Authorization}}
 
 {
-    "username": "nuevo_usuario_6",
-    "email": "nuevo@correo.com",
-    "password": "clave-del-nuevo",
-    "role": "user"
+    "name": "Alisado y Nutrición",
+    "description": "Tratamiento capilar con queratina y nutrición profunda.",
+    "price": 12000,
+    "durationMinutes": 60,
+    "isActive": true
 }
 
+### ========================================================
+### 4. GESTIÓN DE TURNOS (APPOINTMENTS)
+### ========================================================
 
-### VER LISTA DE USUARIOS (Usa el token dinámico del paso anterior para la autorización)
-GET http://localhost:3000/users
-Authorization: {{loginAdmin.response.headers.Authorization}}
-
-
-
-###
-PATCH http://localhost:3000/users/nuevo_usuario_5
+### 4.1 Cliente agenda un nuevo turno (Fecha futura, asignando a barbero_matias)
+# @name crearTurnoCliente
+POST http://localhost:3000/appointments
 Content-Type: application/json
-Authorization: {{loginAdmin.response.headers.Authorization}}
+Authorization: {{loginCliente.response.headers.Authorization}}
 
 {
-    "username": "ulises_BORRAR",
-    "email": "ulises_usuario10@correo.com"
+    "clientName": "Carlos Gómez",
+    "clientEmail": "carlos@correo.com",
+    "clientPhone": "+5491199887766",
+    "barberUsername": "barbero_matias",
+    "service": "Corte de Pelo",
+    "price": 7000,
+    "date": "2026-12-15T16:00:00.000Z",
+    "durationMinutes": 40
 }
 
-###
-DELETE http://localhost:3000/users/ulises_BORRAR
-Authorization: {{loginAdmin.response.headers.Authorization}}
-
-
-
-
-### CREAR TURNO PRUEBAS 1
+### 4.2 Probar colisión de horario (Mismo barbero en la misma franja -> Debe rechazar con error)
 POST http://localhost:3000/appointments
 Content-Type: application/json
-Authorization: {{loginAdmin.response.headers.Authorization}}
+Authorization: {{loginCliente.response.headers.Authorization}}
 
-{ 
-    "clientName": "Luciano",
-    "clientEmail": "lucianoApp@correo.com",
-    "date": "2026-10-10T19:30:00.000Z", 
-    "service": "Barba"
+{
+    "clientName": "Otro Cliente",
+    "clientEmail": "otro@correo.com",
+    "barberUsername": "barbero_matias",
+    "service": "Corte de Pelo",
+    "price": 7000,
+    "date": "2026-12-15T16:15:00.000Z"
 }
 
-### CREAR TURNO PRUEBAS 2
-POST http://localhost:3000/appointments
-Content-Type: application/json
-Authorization: {{loginAdmin.response.headers.Authorization}}
+### 4.3 Ver turnos como CLIENTE (Solo ve sus propios turnos)
+GET http://localhost:3000/appointments
+Authorization: {{loginCliente.response.headers.Authorization}}
 
-{ 
-    "clientName": "Ulises",
-    "clientEmail": "ulises@correo.com",
-    "date": "2026-10-10T19:30:00.000Z", 
-    "service": "Corte de pelo"
-}
+### 4.4 Ver turnos como BARBERO (Solo ve turnos asignados a él)
+GET http://localhost:3000/appointments
+Authorization: {{loginBarbero.response.headers.Authorization}}
 
-### VER TODOS LOS TURNOS
+### 4.5 Ver turnos como ADMIN (Ve todos los turnos del local)
 GET http://localhost:3000/appointments
 Authorization: {{loginAdmin.response.headers.Authorization}}
 
+### ========================================================
+### 5. ACCIONES DEL PROFESIONAL (BARBERO)
+### ========================================================
 
-### CAMBIAR ESTADO DE UN TURNO
-PATCH http://localhost:3000/appointments/6a74e6c5c4255f982f2f3e91/status
+### 5.1 Barbero confirma el turno
+PATCH http://localhost:3000/appointments/{{crearTurnoCliente.response.body.appointment._id}}/status
 Content-Type: application/json
-Authorization: {{loginAdmin.response.headers.Authorization}}
+Authorization: {{loginBarbero.response.headers.Authorization}}
 
 {
     "status": "confirmed"
 }
 
-### BORRAR UN TURNO
-DELETE http://localhost:3000/appointments/6a74e6c5c4255f982f2f3e91
+### 5.2 Barbero agrega notas técnicas del corte
+PATCH http://localhost:3000/appointments/{{crearTurnoCliente.response.body.appointment._id}}/notes
+Content-Type: application/json
+Authorization: {{loginBarbero.response.headers.Authorization}}
+
+{
+    "notes": "Corte fade con navaja a los costados y texturizado arriba. Barba perfilada."
+}
+
+### 5.3 Barbero marca el turno como COMPLETADO (asistió y pagó)
+PATCH http://localhost:3000/appointments/{{crearTurnoCliente.response.body.appointment._id}}/status
+Content-Type: application/json
+Authorization: {{loginBarbero.response.headers.Authorization}}
+
+{
+    "status": "completed"
+}
+
+### ========================================================
+### 6. CALIFICACIÓN DEL CLIENTE
+### ========================================================
+
+### 6.1 Cliente califica el turno completado (1 a 5 estrellas)
+POST http://localhost:3000/appointments/{{crearTurnoCliente.response.body.appointment._id}}/rating
+Content-Type: application/json
+Authorization: {{loginCliente.response.headers.Authorization}}
+
+{
+    "stars": 5,
+    "comment": "Impecable atención, puntual y muy profesional."
+}
+
+### ========================================================
+### 7. MÉTRICAS Y DASHBOARD PARA EL DUEÑO (ADMIN)
+### ========================================================
+
+### 7.1 Métricas generales del local (Facturación, turnos de hoy, rating promedio, etc.)
+GET http://localhost:3000/appointments/stats
 Authorization: {{loginAdmin.response.headers.Authorization}}
