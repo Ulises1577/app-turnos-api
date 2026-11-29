@@ -5,21 +5,29 @@ import { Outlet } from 'react-router-dom';
 import NotFound from './pages/NotFound';
 import Login from './pages/Login';
 import Users from './pages/Users';
+import Turnos from './pages/Turnos';
+import Services from './pages/Services';
 
 const routes = [
     {
         path: '/',
-        element: <MainLayout >
-            <Outlet />
-        </MainLayout>,
+        element: (
+            <MainLayout>
+                <Outlet />
+            </MainLayout>
+        ),
         children: [
             {
                 path: '/',
                 element: <Home />,
             },
             {
-                path: '/about',
-                element: <About />,
+                path: '/turnos',
+                element: <Turnos />,
+            },
+            {
+                path: '/servicios',
+                element: <Services />,
             },
             {
                 path: '/login',
@@ -28,6 +36,10 @@ const routes = [
             {
                 path: '/users',
                 element: <Users />,
+            },
+            {
+                path: '/about',
+                element: <About />,
             },
             {
                 path: '*',

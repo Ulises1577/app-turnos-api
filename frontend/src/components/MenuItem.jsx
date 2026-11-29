@@ -5,9 +5,11 @@ export default function MenuItem({ to, children }) {
         <Link 
             to={to} 
             style={{ 
-                margin: '0 10px', 
+                display: 'block',
                 textDecoration: 'none', 
-                color: 'black' 
+                color: '#ffffff',
+                fontWeight: 'bold',
+                fontSize: '0.95rem'
             }}
         >
             {children}
