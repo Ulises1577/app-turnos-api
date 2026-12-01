@@ -72,3 +72,29 @@ Quitale el emoji del tiempo en las cards de nuestros servicios.
 Agrega una animacion de hover cuando el cursor este sobre un link y que este se subraye. Con el boton de reserva ya que este crezca en todas las proporciones al menos notable como lo hacen las cards. Nuevamente que posea el hober tambien.
 
 y que el footer tenga otro color mas oscuro para que se de una idea de que es el final de la pagina. 
+
+
+-------------
+
+He notado que gran parte de los estilos estan dentro del return del componente. Lo mejor seria usar el indez.css o quizas cambiarle el nombre a estilos.css y que sea desde alli donde podamos editarlo. Para evitar generar un codigo excesivamente largo y poco eficiente o facil de mantener.
+
+Ademas veo que tambien nos serviria tener una carpeta de assets donde podamos guardar todas las imagenes que usaremos y el logo y cosas asi. 
+
+Quitale las flechitas a todos los links del footer junto con el boton de Reservar Ahora. 
+
+Incluye la imagen de Local Black Fade en el hero y que ocupe un poco más tamaño del que aparece como espacio. Ya buscare imagenes para las cards. Reorganiza las cosas que comentamos
+
+
+-----------
+
+Bien acabo de agregar mas imagenes y como veras quitamos el corte infantil.
+Corte de Pelo -> corte de pelo
+Corte Pelo + Barba -> corte de pelo + barba
+perfilado -> donde iria corte infantil que lo cambiaremos por esto
+barba -> barba
+
+asi quedarian las cards ahora. 
+
+Tambien agrega el Icono de BF a cuadrito de las perstañas de la pagina, como logo que se ve al tener la pestaña de la pagina abierta. 
+
+Haz esto y luego redimensionaremos los tamaños de las cards. 
