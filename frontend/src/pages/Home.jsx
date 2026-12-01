@@ -1,53 +1,98 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import useApi from '../services/useApi';
 import localBlackFadeImg from '../assets/local_black_fade.svg';
-import logoBlackFadeImg from '../assets/logo.svg';
-import cortePeloImg from '../assets/corte_pelo.svg';
-import corteBarbaImg from '../assets/corte_barba.svg';
-import corteBarbaPeloImg from '../assets/corte_barba_pelo.svg';
+import cortePeloImg from '../assets/corte-pelo.jpeg';
+import corteBarbaImg from '../assets/perfilado-barba.jpg';
+import corteBarbaPeloImg from '../assets/corte-pelo-barba.jpg';
 import corteInfantilImg from '../assets/corte_infantil.svg';
-import interiorLocalImg from '../assets/local_interior_black_fade.svg';
+import HeroSection from '../components/HeroSection';
+
+const serviceImagesByName = {
+    'Corte de Pelo': cortePeloImg,
+    'Corte + Barba': corteBarbaPeloImg,
+    'Perfilado de Barba': corteBarbaImg,
+    'Corte Infantil': corteInfantilImg,
+};
 
 const defaultServices = [
-    { _id: '1', name: 'Corte de Pelo', price: 7000, durationMinutes: 40, image: cortePeloImg, description: 'Corte tradicional o degradé con máquina y tijera.' },
-    { _id: '2', name: 'Corte + Barba', price: 10000, durationMinutes: 60, image: corteBarbaPeloImg, description: 'Servicio combo completo con perfilado y toalla caliente.' },
-    { _id: '3', name: 'Perfilado de Barba', price: 5000, durationMinutes: 30, image: corteBarbaImg, description: 'Delineado con navaja, toalla caliente y bálsamo hidratante.' },
-    { _id: '4', name: 'Corte Infantil', price: 6000, durationMinutes: 35, image: corteInfantilImg, description: 'Atención personalizada y paciente para menores de 12 años.' }
+    {
+        _id: '1',
+        name: 'Corte de Pelo',
+        price: 7000,
+        durationMinutes: 40,
+        image: cortePeloImg,
+        description: 'Corte tradicional o degradé con máquina y tijera.',
+    },
+    {
+        _id: '2',
+        name: 'Corte + Barba',
+        price: 10000,
+        durationMinutes: 60,
+        image: corteBarbaPeloImg,
+        description: 'Servicio combo completo con perfilado y toalla caliente.',
+    },
+    {
+        _id: '3',
+        name: 'Perfilado de Barba',
+        price: 5000,
+        durationMinutes: 30,
+        image: corteBarbaImg,
+        description: 'Delineado con navaja, toalla caliente y bálsamo hidratante.',
+    },
+    {
+        _id: '4',
+        name: 'Corte Infantil',
+        price: 6000,
+        durationMinutes: 35,
+        image: corteInfantilImg,
+        description: 'Atención personalizada y paciente para menores de 12 años.',
+    },
 ];
 
-const defaultBarbers = [
-    { _id: 'b1', displayName: 'Matías Fade', username: 'barbero_matias', specialties: ['Degradé / Fade', 'Barba'] },
-    { _id: 'b2', displayName: 'Lucas Estilista', username: 'barbero_lucas', specialties: ['Tijera', 'Perfilado'] },
-    { _id: 'b3', displayName: 'Javier Barber', username: 'barbero_javier', specialties: ['Corte Clásico', 'Afeitado'] }
+const catalogProducts = [
+    {
+        id: 'cat-1',
+        badge: 'Más Vendida',
+        name: 'Clipper Black Fade Pro',
+        description: 'Motor magnético de 10.000 RPM con cuchilla fade de carbono.',
+        price: '$145.000',
+    },
+    {
+        id: 'cat-2',
+        name: 'Trimmer Patillera Zero-Gap',
+        description: 'Cuchilla en T expuesta 360° ideal para marcados y diseños.',
+        price: '$118.000',
+    },
+    {
+        id: 'cat-3',
+        name: 'Set Tijeras Acero Japonés 6"',
+        description: 'Corte filo navaja + pulidora de 30 dientes con estuche de cuero.',
+        price: '$89.000',
+    },
+    {
+        id: 'cat-4',
+        name: 'Shaver Foil Titanium',
+        description: 'Afeitadora hipoalergénica de doble lámina para terminación al ras.',
+        price: '$95.000',
+    },
 ];
 
 export default function Home() {
-    const navigate = useNavigate();
     const { getJson } = useApi();
-
     const [activeSection, setActiveSection] = useState('inicio');
     const [services, setServices] = useState([]);
-    const [barbers, setBarbers] = useState([]);
 
-    // Cargar servicios y barberos desde la API (con fallbacks por si la API no está iniciada)
     useEffect(() => {
         getJson('/services')
-            .then(data => {
+            .then((data) => {
                 if (data && data.length > 0) setServices(data);
                 else setServices(defaultServices);
             })
             .catch(() => setServices(defaultServices));
-
-        getJson('/users/barbers')
-            .then(data => {
-                if (data && data.length > 0) setBarbers(data);
-                else setBarbers(defaultBarbers);
-            })
-            .catch(() => setBarbers(defaultBarbers));
     }, [getJson]);
 
-    function handleNavClick(sectionId) {
+    function handleNavClick(e, sectionId) {
+        e.preventDefault();
         setActiveSection(sectionId);
         const element = document.getElementById(sectionId);
         if (element) {
@@ -56,259 +101,182 @@ export default function Home() {
     }
 
     return (
-        <div className="landing-page">
-            {/* ========================================================= */}
-            {/* 1. NAVBAR FIJA QUE SIGUE AL USUARIO (STICKY)              */}
-            {/* ========================================================= */}
-            <nav className="sticky-landing-nav">
-                <div
-                    className="landing-nav-logo"
-                    onClick={() => handleNavClick('inicio')}
-                >       {/*Luefp revisar para que el estilo no quede en linea*/}
-                    <img src={logoBlackFadeImg} alt="Logo Black Fade" style={{ height: '60px', marginRight: '10px' }} />  {/* Logo de la barbería */}
-                </div>
-
-                <div className="landing-nav-links">
-                    <span
-                        className={`landing-nav-link ${activeSection === 'inicio' ? 'active' : ''}`}
-                        onClick={() => handleNavClick('inicio')}
-                    >
-                        Inicio
-                    </span>
-
-                    <span
-                        className={`landing-nav-link ${activeSection === 'servicios' ? 'active' : ''}`}
-                        onClick={() => handleNavClick('servicios')}
-                    >
-                        Servicios
-                    </span>
-
-                    <span
-                        className={`landing-nav-link ${activeSection === 'nosotros' ? 'active' : ''}`}
-                        onClick={() => handleNavClick('nosotros')}
-                    >
-                        Sobre nosotros
-                    </span>
-                </div>
-
-                <div className="landing-nav-actions">
-                    <button
-                        type="button"
-                        className="navbar-login-btn"
-                        onClick={() => navigate('/login')}
-                    >
-                        Ingresar
-                    </button>
-                </div>
-            </nav>
+        <div className="min-h-screen bg-onyx text-smoke font-inter antialiased selection:bg-autumn selection:text-smoke">
+            {/* NAVBAR Y HERO MODULAR */}
+            <HeroSection activeSection={activeSection} onNavClick={handleNavClick} />
 
             {/* ========================================================= */}
-            {/* 2. SECCIÓN INICIO / HERO                                  */}
+            {/* SECCIÓN SERVICIOS (30% Cartoon Black + 10% Autumn)        */}
             {/* ========================================================= */}
-            <section id="inicio" className="hero-section">
-                <div className="hero-container">
-                    <div>
-                        <div className="hero-title-group">
-                            <div className="hero-title">BLACK</div>
-                            <div className="hero-title">FADE</div>
-                        </div>
-
-                        <div className="hero-subtitle-block">
-                            <div className="hero-subtitle-title">
-                                Reserva tu turno
-                            </div>
-                            <p className="hero-subtitle-text">
-                                Precisión artesanal y cuidado de barba. Agenda tu cita en pocos clics.
-                            </p>
-                        </div>
-
-                        <button
-                            type="button"
-                            className="cta-reserve-btn"
-                            onClick={() => navigate('/login')}
-                        >
-                            Reservar ahora
-                        </button>
+            <section id="servicios" className="py-20 border-t border-subtle">
+                <div className="max-w-[1200px] mx-auto px-5 sm:px-10">
+                    <div className="text-center max-w-xl mx-auto mb-14">
+                        <span className="text-xs font-bold uppercase tracking-widest text-autumn">Turnos Online</span>
+                        <h2 className="font-display font-extrabold text-3xl sm:text-4xl uppercase text-smoke mt-1 mb-3">
+                            Nuestros Servicios
+                        </h2>
+                        <p className="text-muted text-sm sm:text-base">
+                            Conoce cada una de las experiencias que tenemos preparadas para vos.
+                        </p>
                     </div>
 
-                    <div className="hero-image-wrapper">
-                        <img
-                            src={localBlackFadeImg}
-                            alt="Local Black Fade Barbería"
-                            className="hero-image"
-                        />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {services.map((service) => {
+                            const serviceImage =
+                                service.image || serviceImagesByName[service.name] || localBlackFadeImg;
+                            return (
+                                <div
+                                    key={service._id}
+                                    className="bg-cartoon border border-subtle hover:border-autumn rounded-xl p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 group"
+                                >
+                                    <div>
+                                        <div className="h-40 rounded-lg overflow-hidden mb-4 bg-onyx">
+                                            <img
+                                                src={serviceImage}
+                                                alt={service.name}
+                                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            />
+                                        </div>
+                                        <h3 className="font-display font-bold text-lg text-smoke mb-1.5">
+                                            {service.name}
+                                        </h3>
+                                        <p className="text-muted text-xs leading-relaxed mb-4">
+                                            {service.description || 'Experiencia completa de corte y cuidado personal.'}
+                                        </p>
+                                    </div>
+                                    <div className="pt-3 border-t border-subtle flex items-center justify-between">
+                                        <span className="font-extrabold text-lg text-smoke">${service.price}</span>
+                                        <span className="text-xs font-bold text-amber-500 bg-autumn/15 border border-autumn/40 px-2.5 py-0.5 rounded-full">
+                                            {service.durationMinutes || 45} min
+                                        </span>
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
 
-            {/* Contenedor central para Servicios y Sobre Nosotros */}
-            <div className="landing-main-content">
-
-                {/* ========================================================= */}
-                {/* 3. SECCIÓN SERVICIOS                                      */}
-                {/* ========================================================= */}
-                <section id="servicios" className="landing-section">
-                    <div className="section-header">
-                        <h2 className="section-title">Nuestros Servicios</h2>
-                        <p className="section-subtitle">
-                            Conoce cada una de las experiencias que tenemos preparadas para ti.
+            {/* ========================================================= */}
+            {/* CATÁLOGO DE HERRAMIENTAS                                  */}
+            {/* ========================================================= */}
+            <section id="catalogo" className="py-20 bg-cartoon/40 border-t border-subtle">
+                <div className="max-w-[1200px] mx-auto px-5 sm:px-10">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+                        <div>
+                            <span className="text-xs font-bold uppercase tracking-widest text-autumn">
+                                Equipamiento Profesional
+                            </span>
+                            <h2 className="font-display font-extrabold text-3xl sm:text-4xl uppercase text-smoke mt-1">
+                                Catálogo de Herramientas
+                            </h2>
+                        </div>
+                        <p className="text-muted text-sm max-w-md">
+                            Las mismas máquinas y filos que usamos en nuestros sillones, disponibles para tu estación de trabajo.
                         </p>
                     </div>
 
-                    <div className="services-grid">
-                        {services.map(service => (
-                            <div key={service._id} className="service-card">
-                                <div className="image-placeholder service-card-image">
-                                    <img
-                                        src={service.image || localBlackFadeImg}
-                                        alt={service.name}
-                                        className="service-card-image"
-                                    />
-                                </div>
-
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        {catalogProducts.map((product) => (
+                            <div
+                                key={product.id}
+                                className="bg-cartoon border border-subtle hover:border-autumn rounded-xl p-4 flex flex-col justify-between transition-all"
+                            >
                                 <div>
-                                    <h3 className="service-card-title">
-                                        {service.name}
+                                    <div className="relative h-44 rounded-lg overflow-hidden mb-4 bg-onyx border border-dashed border-subtle">
+                                        {product.badge && (
+                                            <span className="absolute top-2.5 left-2.5 z-10 bg-autumn text-smoke text-[10px] font-bold uppercase px-2.5 py-0.5 rounded">
+                                                {product.badge}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <h3 className="font-display font-bold text-base text-smoke mb-1">
+                                        {product.name}
                                     </h3>
-                                    <p className="service-card-desc">
-                                        {service.description || 'Experiencia completa de corte y cuidado personal.'}
+                                    <p className="text-muted text-xs leading-relaxed mb-4">
+                                        {product.description}
                                     </p>
                                 </div>
-
-                                <div className="service-card-footer">
-                                    <span className="service-card-price">
-                                        ${service.price}
-                                    </span>
-                                    <span className="service-card-duration">
-                                        {service.durationMinutes || 45} min
-                                    </span>
+                                <div className="pt-3 border-t border-subtle flex items-center justify-between">
+                                    <span className="font-extrabold text-lg text-smoke">{product.price}</span>
+                                    <button
+                                        type="button"
+                                        className="text-xs font-bold bg-onyx hover:bg-autumn text-smoke border border-subtle hover:border-autumn px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                                    >
+                                        Consultar
+                                    </button>
                                 </div>
                             </div>
                         ))}
                     </div>
-                </section>
-
-                {/* ========================================================= */}
-                {/* 4. SECCIÓN SOBRE NOSOTROS Y EQUIPO DE TRABAJO             */}
-                {/* ========================================================= */}
-                <section id="nosotros" className="landing-section landing-section--about">
-                    <div className="section-header">
-                        <h2 className="section-title">Sobre Nosotros</h2>
-                        <p className="section-subtitle">
-                            Pasión, dedicación y cultura de barbería tradicional.
-                        </p>
-                    </div>
-
-                    <div className="about-grid">
-                        <div>
-                            <h3 className="about-title">Nuestra Trayectoria</h3>
-                            <p className="about-text">
-                                Fundada con el propósito de recuperar la calidez y el detalle del barbero clásico, <strong>Black Fade</strong> combina técnicas tradicionales a navaja con las tendencias y cortes degradé más vanguardistas.
-                            </p>
-                            <p className="about-text">
-                                Nuestro espacio está diseñado para que cada visita sea un momento de desconexión, buen ambiente y precisión milimétrica en cada servicio.
-                            </p>
-                        </div>
-
-                        <div className="image-placeholder about-image-placeholder">
-                            <img 
-                                src={interiorLocalImg}
-                                alt="Interior del local Black Fade"
-                                className="about-image"/>
-                        </div>
-                    </div>
-
-                    <div className="team-section">
-                        <h3 className="team-title">Equipo de Trabajo</h3>
-
-                        <div className="team-grid">
-                            {barbers.map(barber => {
-                                const initial = (barber.displayName || barber.username).charAt(0).toUpperCase();
-                                return (
-                                    <div key={barber._id} className="team-card">
-                                        <div className="team-avatar-placeholder">
-                                            {initial}
-                                        </div>
-
-                                        <div className="team-member-name">
-                                            {barber.displayName || barber.username}
-                                        </div>
-
-                                        <div className="team-member-specialties">
-                                            {barber.specialties && barber.specialties.length > 0
-                                                ? barber.specialties.slice(0, 2).join(' • ')
-                                                : 'Barbero Profesional'}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </section>
-            </div>
+                </div>
+            </section>
 
             {/* ========================================================= */}
-            {/* 5. FOOTER OSCURO ENRIQUECIDO                              */}
+            {/* FOOTER MINIMALISTA (30% Cartoon Black)                    */}
             {/* ========================================================= */}
-            <footer className="landing-footer">
-                <div className="footer-grid">
+            <footer id="nosotros" className="bg-cartoon border-t border-subtle pt-14 pb-8">
+                <div className="max-w-[1200px] mx-auto px-5 sm:px-10 grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-subtle">
                     <div>
-                        <div className="footer-brand">Black Fade</div>
-                        <p className="footer-description">
-                            Barbería clásica y estilismo masculino contemporáneo. Cortes tradicionales, degradés de alta precisión y cuidado de barba artesanal.
+                        <div className="font-display font-extrabold text-xl uppercase tracking-wider text-smoke mb-3">
+                            Black Fade
+                        </div>
+                        <p className="text-muted text-sm leading-relaxed">
+                            Barbería clásica, estilismo masculino contemporáneo y tienda oficial de herramientas profesionales.
                         </p>
                     </div>
-
                     <div>
-                        <div className="footer-col-title">Navegación</div>
-                        <div className="footer-links">
-                            <span
-                                className="footer-link"
-                                onClick={() => handleNavClick('inicio')}
-                            >
-                                Inicio
-                            </span>
-                            <span
-                                className="footer-link"
-                                onClick={() => handleNavClick('servicios')}
-                            >
-                                Servicios
-                            </span>
-                            <span
-                                className="footer-link"
-                                onClick={() => handleNavClick('nosotros')}
-                            >
-                                Sobre nosotros
-                            </span>
-                            <span
-                                className="footer-link"
-                                onClick={() => navigate('/login')}
-                            >
-                                Iniciar Sesión / Turnos
-                            </span>
+                        <div className="font-display font-bold text-sm uppercase tracking-wider text-smoke mb-3">
+                            Navegación
                         </div>
+                        <ul className="space-y-2 text-sm text-muted">
+                            <li>
+                                <a
+                                    href="#inicio"
+                                    onClick={(e) => handleNavClick(e, 'inicio')}
+                                    className="hover:text-autumn transition-colors"
+                                >
+                                    Inicio
+                                </a>
+                            </li>
+                            <li>
+                                <a
+                                    href="#servicios"
+                                    onClick={(e) => handleNavClick(e, 'servicios')}
+                                    className="hover:text-autumn transition-colors"
+                                >
+                                    Servicios y Turnos
+                                </a>
+                            </li>
+                            <li>
+                                <a
+                                    href="#catalogo"
+                                    onClick={(e) => handleNavClick(e, 'catalogo')}
+                                    className="hover:text-autumn transition-colors"
+                                >
+                                    Catálogo de Herramientas
+                                </a>
+                            </li>
+                        </ul>
                     </div>
-
                     <div>
-                        <div className="footer-col-title">Nuestro Local</div>
-                        <div className="footer-info">
-                            <div>
-                                <strong className="footer-info-label">Ubicación:</strong><br />
-                                Av. Corrientes 1450, Ciudad Autónoma de Buenos Aires
-                            </div>
-                            <div>
-                                <strong className="footer-info-label">Horarios:</strong><br />
-                                Martes a Sábado: 10:00 a 20:00 hs
-                            </div>
-                            <div>
-                                <strong className="footer-info-label">Teléfono:</strong><br />
-                                +54 9 11 4567-8901
-                            </div>
+                        <div className="font-display font-bold text-sm uppercase tracking-wider text-smoke mb-3">
+                            Nuestro Local
+                        </div>
+                        <div className="space-y-2 text-sm text-muted">
+                            <p>
+                                <strong className="text-autumn">Ubicación:</strong> Av. Corrientes 1450, CABA
+                            </p>
+                            <p>
+                                <strong className="text-autumn">Horarios:</strong> Martes a Sábado: 10:00 a 20:00 hs
+                            </p>
+                            <p>
+                                <strong className="text-autumn">Teléfono:</strong> +54 9 11 4567-8901
+                            </p>
                         </div>
                     </div>
                 </div>
-
-                <div className="footer-bottom">
+                <div className="text-center text-muted text-xs pt-6">
                     © 2026 Black Fade - Todos los derechos reservados.
                 </div>
             </footer>
