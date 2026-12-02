@@ -23,50 +23,50 @@ export default function User() {
         console.log(data);
     }
 
-    return <Form
-        title="Agregar Usuario"
-        onSubmit={submitHandler}
-    >
-        <TextField 
-        label="Nombre de usuario: "
-        value={data.username}
-        onChange={newValue => setData(data => ({ ...data, username: newValue}))}
-        required
-        />
+    return (
+        <div className="max-w-2xl mx-auto">
+            <Form title="Agregar Usuario" onSubmit={submitHandler} submitLabel="Guardar Usuario">
+                <TextField
+                    label="Nombre de usuario"
+                    value={data.username}
+                    onChange={(newValue) => setData((prev) => ({ ...prev, username: newValue }))}
+                    required
+                />
 
-        <TextField
-        label="Nombre completo: "
-        value={data.displayName}
-        onChange={newValue => setData(data => ({ ...data, displayName: newValue}))}
-        required
-        />
+                <TextField
+                    label="Nombre completo"
+                    value={data.displayName}
+                    onChange={(newValue) => setData((prev) => ({ ...prev, displayName: newValue }))}
+                    required
+                />
 
-        <TextField
-        label="Correo Electrónico: "
-        value={data.email}
-        onChange={newValue => setData(data => ({ ...data, email: newValue }))}
-        required
-        />
+                <TextField
+                    label="Correo Electrónico"
+                    type="email"
+                    value={data.email}
+                    onChange={(newValue) => setData((prev) => ({ ...prev, email: newValue }))}
+                    required
+                />
 
-        <SecretField 
-        label="Contraseña"
-        value={data.password}
-        onChange={newValue => setData(data => ({ ...data, password: newValue }))}
-        required
-        />
+                <SecretField
+                    label="Contraseña"
+                    value={data.password}
+                    onChange={(newValue) => setData((prev) => ({ ...prev, password: newValue }))}
+                    required
+                />
 
-        <SelectField
-        label="Role: : "
-        value={data.role}
-        onChange={newValue => setData(data => ({ ...data, role: newValue }))}
-        options = {[
-            {value: 'user', label: 'Usuario'},
-            {value: 'admin', label: 'Administrador'},
-        ]}
-        required
-        />
-
-
-
-    </Form> 
+                <SelectField
+                    label="Rol"
+                    value={data.role}
+                    onChange={(newValue) => setData((prev) => ({ ...prev, role: newValue }))}
+                    options={[
+                        { value: 'client', label: 'Cliente' },
+                        { value: 'barber', label: 'Barbero' },
+                        { value: 'admin', label: 'Administrador' },
+                    ]}
+                    required
+                />
+            </Form>
+        </div>
+    );
 }

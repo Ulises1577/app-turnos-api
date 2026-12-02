@@ -80,7 +80,7 @@ const catalogProducts = [
 export default function Home() {
     const { getJson } = useApi();
     const [activeSection, setActiveSection] = useState('inicio');
-    const [services, setServices] = useState([]);
+    const [services, setServices] = useState(defaultServices);
 
     useEffect(() => {
         getJson('/services')
@@ -108,9 +108,9 @@ export default function Home() {
             {/* ========================================================= */}
             {/* SECCIÓN SERVICIOS (30% Cartoon Black + 10% Autumn)        */}
             {/* ========================================================= */}
-            <section id="servicios" className="py-20 border-t border-subtle">
-                <div className="max-w-[1200px] mx-auto px-5 sm:px-10">
-                    <div className="text-center max-w-xl mx-auto mb-14">
+            <section id="servicios" className="py-20 lg:py-24 border-t border-subtle">
+                <div className="max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-12">
+                    <div className="text-center max-w-2xl mx-auto mb-14">
                         <span className="text-xs font-bold uppercase tracking-widest text-autumn">Turnos Online</span>
                         <h2 className="font-display font-extrabold text-3xl sm:text-4xl uppercase text-smoke mt-1 mb-3">
                             Nuestros Servicios
@@ -120,17 +120,17 @@ export default function Home() {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
                         {services.map((service) => {
                             const serviceImage =
                                 service.image || serviceImagesByName[service.name] || localBlackFadeImg;
                             return (
                                 <div
                                     key={service._id}
-                                    className="bg-cartoon border border-subtle hover:border-autumn rounded-xl p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 group"
+                                    className="bg-cartoon border border-subtle hover:border-autumn rounded-xl p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5 group"
                                 >
                                     <div>
-                                        <div className="h-40 rounded-lg overflow-hidden mb-4 bg-onyx">
+                                        <div className="h-44 sm:h-48 rounded-lg overflow-hidden mb-4 bg-onyx">
                                             <img
                                                 src={serviceImage}
                                                 alt={service.name}
@@ -140,7 +140,7 @@ export default function Home() {
                                         <h3 className="font-display font-bold text-lg text-smoke mb-1.5">
                                             {service.name}
                                         </h3>
-                                        <p className="text-muted text-xs leading-relaxed mb-4">
+                                        <p className="text-muted text-xs sm:text-sm leading-relaxed mb-4">
                                             {service.description || 'Experiencia completa de corte y cuidado personal.'}
                                         </p>
                                     </div>
@@ -160,9 +160,9 @@ export default function Home() {
             {/* ========================================================= */}
             {/* CATÁLOGO DE HERRAMIENTAS                                  */}
             {/* ========================================================= */}
-            <section id="catalogo" className="py-20 bg-cartoon/40 border-t border-subtle">
-                <div className="max-w-[1200px] mx-auto px-5 sm:px-10">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
+            <section id="catalogo" className="py-20 lg:py-24 bg-cartoon/40 border-t border-subtle">
+                <div className="max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-12">
+                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
                         <div>
                             <span className="text-xs font-bold uppercase tracking-widest text-autumn">
                                 Equipamiento Profesional
@@ -171,29 +171,29 @@ export default function Home() {
                                 Catálogo de Herramientas
                             </h2>
                         </div>
-                        <p className="text-muted text-sm max-w-md">
+                        <p className="text-muted text-sm sm:text-base max-w-lg">
                             Las mismas máquinas y filos que usamos en nuestros sillones, disponibles para tu estación de trabajo.
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
                         {catalogProducts.map((product) => (
                             <div
                                 key={product.id}
-                                className="bg-cartoon border border-subtle hover:border-autumn rounded-xl p-4 flex flex-col justify-between transition-all"
+                                className="bg-cartoon border border-subtle hover:border-autumn rounded-xl p-5 flex flex-col justify-between transition-all"
                             >
                                 <div>
-                                    <div className="relative h-44 rounded-lg overflow-hidden mb-4 bg-onyx border border-dashed border-subtle">
+                                    <div className="relative h-44 sm:h-48 rounded-lg overflow-hidden mb-4 bg-onyx border border-dashed border-subtle">
                                         {product.badge && (
                                             <span className="absolute top-2.5 left-2.5 z-10 bg-autumn text-smoke text-[10px] font-bold uppercase px-2.5 py-0.5 rounded">
                                                 {product.badge}
                                             </span>
                                         )}
                                     </div>
-                                    <h3 className="font-display font-bold text-base text-smoke mb-1">
+                                    <h3 className="font-display font-bold text-base sm:text-lg text-smoke mb-1.5">
                                         {product.name}
                                     </h3>
-                                    <p className="text-muted text-xs leading-relaxed mb-4">
+                                    <p className="text-muted text-xs sm:text-sm leading-relaxed mb-4">
                                         {product.description}
                                     </p>
                                 </div>
@@ -201,7 +201,7 @@ export default function Home() {
                                     <span className="font-extrabold text-lg text-smoke">{product.price}</span>
                                     <button
                                         type="button"
-                                        className="text-xs font-bold bg-onyx hover:bg-autumn text-smoke border border-subtle hover:border-autumn px-3 py-1.5 rounded-lg transition-colors cursor-pointer"
+                                        className="text-xs font-bold bg-onyx hover:bg-autumn text-smoke border border-subtle hover:border-autumn px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer"
                                     >
                                         Consultar
                                     </button>
@@ -216,16 +216,16 @@ export default function Home() {
             {/* FOOTER MINIMALISTA (30% Cartoon Black)                    */}
             {/* ========================================================= */}
             <footer id="nosotros" className="bg-cartoon border-t border-subtle pt-14 pb-8">
-                <div className="max-w-[1200px] mx-auto px-5 sm:px-10 grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-subtle">
+                <div className="max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-12 grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-16 pb-10 border-b border-subtle">
                     <div>
                         <div className="font-display font-extrabold text-xl uppercase tracking-wider text-smoke mb-3">
                             Black Fade
                         </div>
-                        <p className="text-muted text-sm leading-relaxed">
+                        <p className="text-muted text-sm leading-relaxed max-w-sm">
                             Barbería clásica, estilismo masculino contemporáneo y tienda oficial de herramientas profesionales.
                         </p>
                     </div>
-                    <div>
+                    <div className="md:justify-self-center">
                         <div className="font-display font-bold text-sm uppercase tracking-wider text-smoke mb-3">
                             Navegación
                         </div>
@@ -259,7 +259,7 @@ export default function Home() {
                             </li>
                         </ul>
                     </div>
-                    <div>
+                    <div className="md:justify-self-end">
                         <div className="font-display font-bold text-sm uppercase tracking-wider text-smoke mb-3">
                             Nuestro Local
                         </div>
@@ -276,7 +276,7 @@ export default function Home() {
                         </div>
                     </div>
                 </div>
-                <div className="text-center text-muted text-xs pt-6">
+                <div className="max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-12 text-center text-muted text-xs pt-6">
                     © 2026 Black Fade - Todos los derechos reservados.
                 </div>
             </footer>

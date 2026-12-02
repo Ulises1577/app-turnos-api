@@ -63,138 +63,172 @@ export default function Services() {
     }
 
     return (
-        <div>
-            <h2>✂️ Catálogo de Servicios y Precios</h2>
+        <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span className="block text-xs font-bold uppercase tracking-widest text-autumn mb-1">
+                        Catálogo de Salón
+                    </span>
+                    <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase text-smoke">
+                        Servicios y Precios
+                    </h1>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={fetchServices}
+                    disabled={loading}
+                    className="self-start sm:self-auto bg-cartoon hover:bg-onyx disabled:opacity-50 text-smoke border border-subtle hover:border-autumn text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+                >
+                    {loading ? 'Actualizando...' : 'Actualizar lista'}
+                </button>
+            </div>
 
             {errorMsg && (
-                <div style={{ backgroundColor: '#e74c3c', color: '#fff', padding: '10px 14px', borderRadius: '4px', marginBottom: '15px' }}>
-                    ⚠️ {errorMsg}
+                <div className="p-4 rounded-xl bg-red-950/50 border border-red-500/40 text-red-200 text-sm">
+                    {errorMsg}
                 </div>
             )}
             {successMsg && (
-                <div style={{ backgroundColor: '#2ecc71', color: '#fff', padding: '10px 14px', borderRadius: '4px', marginBottom: '15px' }}>
-                    ✓ {successMsg}
+                <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-sm">
+                    {successMsg}
                 </div>
             )}
 
             {/* Formulario solo para Admin */}
             {currentUser?.role === 'admin' && (
-                <div style={{ backgroundColor: '#ffffff', border: '2px solid #34495e', padding: '16px', borderRadius: '6px', marginBottom: '24px' }}>
-                    <h3 style={{ margin: '0 0 12px 0' }}>➕ Agregar Nuevo Servicio (Panel Admin)</h3>
-                    <form onSubmit={handleCreateService} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px' }}>
-                        <div>
-                            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>Nombre:</label>
-                            <input 
-                                type="text"
-                                placeholder="Ej: Tintura o Alisado"
-                                value={newService.name}
-                                onChange={e => setNewService({ ...newService, name: e.target.value })}
-                                required
-                                style={{ width: '100%', padding: '6px', border: '1px solid #ccc', borderRadius: '4px' }}
-                            />
+                <section className="bg-cartoon border border-subtle rounded-2xl p-6 sm:p-8">
+                    <h2 className="font-display font-bold text-lg sm:text-xl text-smoke pb-4 mb-6 border-b border-subtle">
+                        Agregar Nuevo Servicio
+                    </h2>
+
+                    <form onSubmit={handleCreateService} className="space-y-5">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                            <div>
+                                <label
+                                    htmlFor="service-name"
+                                    className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                                >
+                                    Nombre
+                                </label>
+                                <input
+                                    id="service-name"
+                                    type="text"
+                                    placeholder="Ej. Tintura o Alisado"
+                                    value={newService.name}
+                                    onChange={(e) => setNewService({ ...newService, name: e.target.value })}
+                                    required
+                                    className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    htmlFor="service-price"
+                                    className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                                >
+                                    Precio ($)
+                                </label>
+                                <input
+                                    id="service-price"
+                                    type="number"
+                                    placeholder="8000"
+                                    value={newService.price}
+                                    onChange={(e) => setNewService({ ...newService, price: e.target.value })}
+                                    required
+                                    className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    htmlFor="service-duration"
+                                    className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                                >
+                                    Duración (minutos)
+                                </label>
+                                <input
+                                    id="service-duration"
+                                    type="number"
+                                    value={newService.durationMinutes}
+                                    onChange={(e) =>
+                                        setNewService({ ...newService, durationMinutes: e.target.value })
+                                    }
+                                    required
+                                    className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
+                                />
+                            </div>
+                            <div className="sm:col-span-2 lg:col-span-3">
+                                <label
+                                    htmlFor="service-description"
+                                    className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                                >
+                                    Descripción
+                                </label>
+                                <input
+                                    id="service-description"
+                                    type="text"
+                                    placeholder="Detalles del servicio..."
+                                    value={newService.description}
+                                    onChange={(e) =>
+                                        setNewService({ ...newService, description: e.target.value })
+                                    }
+                                    className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
+                                />
+                            </div>
                         </div>
-                        <div>
-                            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>Precio ($):</label>
-                            <input 
-                                type="number"
-                                placeholder="8000"
-                                value={newService.price}
-                                onChange={e => setNewService({ ...newService, price: e.target.value })}
-                                required
-                                style={{ width: '100%', padding: '6px', border: '1px solid #ccc', borderRadius: '4px' }}
-                            />
-                        </div>
-                        <div>
-                            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>Duración (minutos):</label>
-                            <input 
-                                type="number"
-                                value={newService.durationMinutes}
-                                onChange={e => setNewService({ ...newService, durationMinutes: e.target.value })}
-                                required
-                                style={{ width: '100%', padding: '6px', border: '1px solid #ccc', borderRadius: '4px' }}
-                            />
-                        </div>
-                        <div style={{ gridColumn: '1 / -1' }}>
-                            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>Descripción:</label>
-                            <input 
-                                type="text"
-                                placeholder="Detalles del servicio..."
-                                value={newService.description}
-                                onChange={e => setNewService({ ...newService, description: e.target.value })}
-                                style={{ width: '100%', padding: '6px', border: '1px solid #ccc', borderRadius: '4px' }}
-                            />
-                        </div>
-                        <div style={{ gridColumn: '1 / -1', textAlign: 'right' }}>
+
+                        <div className="pt-4 border-t border-subtle flex justify-end">
                             <button
                                 type="submit"
-                                style={{
-                                    backgroundColor: '#27ae60',
-                                    color: '#fff',
-                                    border: 'none',
-                                    padding: '8px 18px',
-                                    borderRadius: '4px',
-                                    fontWeight: 'bold',
-                                    cursor: 'pointer'
-                                }}
+                                className="bg-autumn hover:bg-autumnHover text-smoke font-bold text-xs uppercase tracking-[0.12em] px-6 py-3.5 rounded-lg transition-all shadow-lg shadow-autumn/20 cursor-pointer"
                             >
                                 Guardar Servicio
                             </button>
                         </div>
                     </form>
-                </div>
+                </section>
             )}
 
             {/* Listado de Servicios */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '16px' }}>
-                {services.map(s => (
-                    <div 
-                        key={s._id}
-                        style={{
-                            backgroundColor: '#ffffff',
-                            border: '1px solid #bdc3c7',
-                            borderRadius: '6px',
-                            padding: '16px',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'space-between'
-                        }}
-                    >
-                        <div>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                <h3 style={{ margin: 0, fontSize: '1.15rem' }}>{s.name}</h3>
-                                <span style={{ backgroundColor: '#2ecc71', color: '#fff', padding: '3px 8px', borderRadius: '4px', fontWeight: 'bold' }}>
-                                    ${s.price}
-                                </span>
+            {services.length === 0 ? (
+                <div className="bg-cartoon border border-dashed border-subtle rounded-2xl p-10 text-center text-muted text-sm">
+                    {loading ? 'Cargando servicios...' : 'No hay servicios registrados en este momento.'}
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {services.map((s) => (
+                        <div
+                            key={s._id}
+                            className="bg-cartoon border border-subtle hover:border-autumn rounded-xl p-5 flex flex-col justify-between transition-all"
+                        >
+                            <div>
+                                <div className="flex items-start justify-between gap-3 mb-2">
+                                    <h3 className="font-display font-bold text-lg text-smoke">{s.name}</h3>
+                                    <span className="text-xs font-bold text-amber-500 bg-autumn/15 border border-autumn/40 px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                                        {s.durationMinutes} min
+                                    </span>
+                                </div>
+                                <p className="text-muted text-sm leading-relaxed mb-5">
+                                    {s.description || 'Sin descripción detallada.'}
+                                </p>
                             </div>
-                            <p style={{ color: '#555', fontSize: '0.9rem', marginBottom: '10px' }}>
-                                {s.description || 'Sin descripción detallada.'}
-                            </p>
-                            <div style={{ fontSize: '0.85rem', color: '#7f8c8d' }}>
-                                ⏱️ Duración estimada: <strong>{s.durationMinutes} minutos</strong>
+
+                            <div className="pt-3 border-t border-subtle flex items-center justify-between gap-3">
+                                <span className="font-extrabold text-xl text-smoke">${s.price}</span>
+
+                                {currentUser?.role === 'admin' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDeleteService(s._id)}
+                                        className="bg-red-950/50 hover:bg-red-900/70 text-red-200 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
+                                    >
+                                        Eliminar
+                                    </button>
+                                )}
                             </div>
                         </div>
-
-                        {currentUser?.role === 'admin' && (
-                            <div style={{ marginTop: '14px', borderTop: '1px solid #eee', paddingTop: '8px', textAlign: 'right' }}>
-                                <button
-                                    onClick={() => handleDeleteService(s._id)}
-                                    style={{
-                                        backgroundColor: '#e74c3c',
-                                        color: '#fff',
-                                        border: 'none',
-                                        padding: '4px 10px',
-                                        borderRadius: '3px',
-                                        fontSize: '0.8rem',
-                                        cursor: 'pointer'
-                                    }}
-                                >
-                                    Eliminar
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                ))}
-            </div>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }

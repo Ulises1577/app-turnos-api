@@ -1,5 +1,25 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import useApi from '../services/useApi';
+
+const statusConfig = {
+    pending: {
+        label: 'Pendiente',
+        className: 'bg-amber-500/15 text-amber-400 border-amber-500/40',
+    },
+    confirmed: {
+        label: 'Confirmado',
+        className: 'bg-sky-500/15 text-sky-400 border-sky-500/40',
+    },
+    completed: {
+        label: 'Completado',
+        className: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40',
+    },
+    cancelled: {
+        label: 'Cancelado',
+        className: 'bg-red-500/15 text-red-400 border-red-500/40',
+    },
+};
 
 export default function Turnos() {
     const { getJson, postJson, patchJson, deleteJson, currentUser } = useApi();
@@ -21,7 +41,7 @@ export default function Turnos() {
         date: '',
         clientName: '',
         clientEmail: '',
-        clientPhone: ''
+        clientPhone: '',
     });
 
     // Estados para edición inline de notas y calificación
@@ -40,27 +60,26 @@ export default function Turnos() {
             const [appsData, servData, barbData] = await Promise.all([
                 getJson('/appointments'),
                 getJson('/services'),
-                getJson('/users/barbers')
+                getJson('/users/barbers'),
             ]);
             setAppointments(appsData || []);
             setServices(servData || []);
             setBarbers(barbData || []);
 
-            // Precargar servicio y barbero por defecto si están disponibles
-            if (servData?.length > 0 && !formData.service) {
-                setFormData(prev => ({
-                    ...prev,
-                    service: servData[0].name,
-                    price: servData[0].price,
-                    durationMinutes: servData[0].durationMinutes || 45
-                }));
-            }
-            if (barbData?.length > 0 && !formData.barberUsername) {
-                setFormData(prev => ({
-                    ...prev,
-                    barberUsername: barbData[0].username
-                }));
-            }
+            // Precargar servicio y barbero por defecto si aún no hay selección
+            setFormData((prev) => ({
+                ...prev,
+                ...(servData?.length > 0 && !prev.service
+                    ? {
+                          service: servData[0].name,
+                          price: servData[0].price,
+                          durationMinutes: servData[0].durationMinutes || 45,
+                      }
+                    : {}),
+                ...(barbData?.length > 0 && !prev.barberUsername
+                    ? { barberUsername: barbData[0].username }
+                    : {}),
+            }));
         } catch (err) {
             setErrorMsg(err.message || 'Error al cargar datos');
         } finally {
@@ -74,12 +93,12 @@ export default function Turnos() {
 
     // Manejar cambio de servicio en el formulario para actualizar precio automático
     function handleServiceChange(serviceName) {
-        const found = services.find(s => s.name === serviceName);
-        setFormData(prev => ({
+        const found = services.find((s) => s.name === serviceName);
+        setFormData((prev) => ({
             ...prev,
             service: serviceName,
             price: found ? found.price : 0,
-            durationMinutes: found ? found.durationMinutes : 45
+            durationMinutes: found ? found.durationMinutes : 45,
         }));
     }
 
@@ -90,21 +109,27 @@ export default function Turnos() {
         setSuccessMsg('');
 
         if (!formData.date) {
-            setErrorMsg('Por favor selecciona una fecha y horario para el turno.');
+            setErrorMsg('Por favor seleccioná una fecha y horario para el turno.');
             return;
         }
 
         try {
             const payload = {
                 ...formData,
-                clientName: currentUser.role === 'client' ? (currentUser.displayName || currentUser.username) : formData.clientName,
-                clientEmail: currentUser.role === 'client' ? (currentUser.email || `${currentUser.username}@correo.com`) : formData.clientEmail,
-                clientPhone: formData.clientPhone || ''
+                clientName:
+                    currentUser.role === 'client'
+                        ? currentUser.displayName || currentUser.username
+                        : formData.clientName,
+                clientEmail:
+                    currentUser.role === 'client'
+                        ? currentUser.email || `${currentUser.username}@correo.com`
+                        : formData.clientEmail,
+                clientPhone: formData.clientPhone || '',
             };
 
             await postJson('/appointments', payload);
-            setSuccessMsg('¡Turno agendado con éxito!');
-            setFormData(prev => ({ ...prev, date: '' }));
+            setSuccessMsg('Turno agendado con éxito.');
+            setFormData((prev) => ({ ...prev, date: '' }));
             fetchAllData();
         } catch (err) {
             setErrorMsg(err.message || 'Error al agendar el turno');
@@ -117,7 +142,8 @@ export default function Turnos() {
         setSuccessMsg('');
         try {
             await patchJson(`/appointments/${id}/status`, { status: newStatus });
-            setSuccessMsg(`Estado actualizado a: ${newStatus}`);
+            const statusLabel = statusConfig[newStatus]?.label || newStatus;
+            setSuccessMsg(`Estado actualizado a: ${statusLabel}.`);
             fetchAllData();
         } catch (err) {
             setErrorMsg(err.message || 'Error al cambiar estado');
@@ -141,9 +167,9 @@ export default function Turnos() {
         try {
             await postJson(`/appointments/${id}/rating`, {
                 stars: ratingStars,
-                comment: ratingComment
+                comment: ratingComment,
             });
-            setSuccessMsg('¡Calificación guardada exitosamente!');
+            setSuccessMsg('Calificación guardada exitosamente.');
             setRatingId(null);
             setRatingComment('');
             fetchAllData();
@@ -170,96 +196,93 @@ export default function Turnos() {
         const d = new Date(isoString);
         return d.toLocaleString('es-AR', {
             dateStyle: 'medium',
-            timeStyle: 'short'
+            timeStyle: 'short',
         });
     }
 
     if (!currentUser) {
         return (
-            <div style={{ backgroundColor: '#ffffff', padding: '24px', border: '1px solid #ccc', borderRadius: '6px' }}>
-                <h3>Acceso Restringido</h3>
-                <p>Debes iniciar sesión para ver y reservar turnos.</p>
-                <a 
-                    href="/login"
-                    style={{
-                        display: 'inline-block',
-                        backgroundColor: '#3498db',
-                        color: '#fff',
-                        padding: '8px 16px',
-                        textDecoration: 'none',
-                        borderRadius: '4px',
-                        fontWeight: 'bold'
-                    }}
+            <div className="my-10 max-w-lg mx-auto bg-cartoon border border-autumn/70 rounded-2xl p-8 sm:p-10 text-center shadow-2xl shadow-black/50">
+                <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-autumn mb-2">
+                    Acceso Restringido
+                </span>
+                <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-smoke mb-3">
+                    Iniciá sesión para continuar
+                </h2>
+                <p className="text-muted text-sm leading-relaxed mb-6">
+                    Necesitás ingresar con tu cuenta para consultar, reservar o administrar turnos del salón.
+                </p>
+                <Link
+                    to="/login"
+                    className="inline-block bg-autumn hover:bg-autumnHover text-smoke font-bold text-xs uppercase tracking-[0.14em] px-7 py-3.5 rounded-full transition-all shadow-lg shadow-autumn/25"
                 >
                     Ir al Login
-                </a>
+                </Link>
             </div>
         );
     }
 
     return (
-        <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-                <h2 style={{ margin: 0 }}>📅 Panel de Gestión de Turnos</h2>
+        <div className="space-y-8">
+            {/* Encabezado de página */}
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <span className="block text-xs font-bold uppercase tracking-widest text-autumn mb-1">
+                        Agenda & Reservas
+                    </span>
+                    <h1 className="font-display font-extrabold text-2xl sm:text-3xl uppercase text-smoke">
+                        Panel de Gestión de Turnos
+                    </h1>
+                </div>
+
                 <button
+                    type="button"
                     onClick={fetchAllData}
                     disabled={loading}
-                    style={{
-                        backgroundColor: '#34495e',
-                        color: '#fff',
-                        border: 'none',
-                        padding: '8px 14px',
-                        borderRadius: '4px',
-                        cursor: 'pointer',
-                        fontWeight: 'bold'
-                    }}
+                    className="self-start sm:self-auto bg-cartoon hover:bg-onyx disabled:opacity-50 text-smoke border border-subtle hover:border-autumn text-xs font-bold uppercase tracking-wider px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
                 >
-                    {loading ? 'Cargando...' : '🔄 Actualizar Lista'}
+                    {loading ? 'Actualizando...' : 'Actualizar lista'}
                 </button>
             </div>
 
             {/* Alertas */}
             {errorMsg && (
-                <div style={{ backgroundColor: '#e74c3c', color: '#fff', padding: '10px 14px', borderRadius: '4px', marginBottom: '15px', fontWeight: 'bold' }}>
-                    ⚠️ {errorMsg}
+                <div className="p-4 rounded-xl bg-red-950/50 border border-red-500/40 text-red-200 text-sm">
+                    {errorMsg}
                 </div>
             )}
             {successMsg && (
-                <div style={{ backgroundColor: '#2ecc71', color: '#fff', padding: '10px 14px', borderRadius: '4px', marginBottom: '15px', fontWeight: 'bold' }}>
-                    ✓ {successMsg}
+                <div className="p-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 text-emerald-200 text-sm">
+                    {successMsg}
                 </div>
             )}
 
             {/* SECCIÓN 1: FORMULARIO PARA AGENDAR TURNO */}
-            <div 
-                style={{ 
-                    backgroundColor: '#ffffff', 
-                    border: '2px solid #bdc3c7', 
-                    borderRadius: '6px', 
-                    padding: '18px', 
-                    marginBottom: '25px' 
-                }}
-            >
-                <h3 style={{ margin: '0 0 12px 0', borderBottom: '2px solid #34495e', paddingBottom: '6px' }}>
-                    ➕ Agendar Nuevo Turno
-                </h3>
+            <section className="bg-cartoon border border-subtle rounded-2xl p-6 sm:p-8">
+                <h2 className="font-display font-bold text-lg sm:text-xl text-smoke pb-4 mb-6 border-b border-subtle">
+                    Agendar Nuevo Turno
+                </h2>
 
-                <form onSubmit={handleCreateAppointment}>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px', marginBottom: '15px' }}>
+                <form onSubmit={handleCreateAppointment} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                         {/* Selector de Servicio */}
                         <div>
-                            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>
-                                Servicio:
+                            <label
+                                htmlFor="turno-service"
+                                className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                            >
+                                Servicio
                             </label>
                             <select
+                                id="turno-service"
                                 value={formData.service}
-                                onChange={e => handleServiceChange(e.target.value)}
+                                onChange={(e) => handleServiceChange(e.target.value)}
                                 required
-                                style={{ width: '100%', padding: '8px', border: '1px solid #aaa', borderRadius: '4px' }}
+                                className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke focus:outline-none transition-colors"
                             >
-                                {services.map(s => (
+                                {services.map((s) => (
                                     <option key={s._id} value={s.name}>
-                                        {s.name} (${s.price} - {s.durationMinutes}m)
+                                        {s.name} (${s.price} - {s.durationMinutes} min)
                                     </option>
                                 ))}
                             </select>
@@ -267,18 +290,25 @@ export default function Turnos() {
 
                         {/* Selector de Barbero */}
                         <div>
-                            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>
-                                Barbero / Profesional:
+                            <label
+                                htmlFor="turno-barber"
+                                className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                            >
+                                Barbero / Profesional
                             </label>
                             <select
+                                id="turno-barber"
                                 value={formData.barberUsername}
-                                onChange={e => setFormData({ ...formData, barberUsername: e.target.value })}
+                                onChange={(e) =>
+                                    setFormData((prev) => ({ ...prev, barberUsername: e.target.value }))
+                                }
                                 required
-                                style={{ width: '100%', padding: '8px', border: '1px solid #aaa', borderRadius: '4px' }}
+                                className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke focus:outline-none transition-colors"
                             >
-                                {barbers.map(b => (
+                                {barbers.map((b) => (
                                     <option key={b._id} value={b.username}>
-                                        {b.displayName || b.username} {b.specialties?.length ? `(${b.specialties.join(', ')})` : ''}
+                                        {b.displayName || b.username}{' '}
+                                        {b.specialties?.length ? `(${b.specialties.join(', ')})` : ''}
                                     </option>
                                 ))}
                             </select>
@@ -286,15 +316,19 @@ export default function Turnos() {
 
                         {/* Selector de Fecha y Hora */}
                         <div>
-                            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>
-                                Fecha y Hora:
+                            <label
+                                htmlFor="turno-date"
+                                className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                            >
+                                Fecha y Hora
                             </label>
-                            <input 
+                            <input
+                                id="turno-date"
                                 type="datetime-local"
                                 value={formData.date}
-                                onChange={e => setFormData({ ...formData, date: e.target.value })}
+                                onChange={(e) => setFormData((prev) => ({ ...prev, date: e.target.value }))}
                                 required
-                                style={{ width: '100%', padding: '7px', border: '1px solid #aaa', borderRadius: '4px' }}
+                                className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke [color-scheme:dark] focus:outline-none transition-colors"
                             />
                         </div>
 
@@ -302,204 +336,195 @@ export default function Turnos() {
                         {currentUser.role === 'admin' && (
                             <>
                                 <div>
-                                    <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>
-                                        Nombre del Cliente:
+                                    <label
+                                        htmlFor="turno-client-name"
+                                        className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                                    >
+                                        Nombre del Cliente
                                     </label>
-                                    <input 
+                                    <input
+                                        id="turno-client-name"
                                         type="text"
                                         placeholder="Nombre completo"
                                         value={formData.clientName}
-                                        onChange={e => setFormData({ ...formData, clientName: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData((prev) => ({ ...prev, clientName: e.target.value }))
+                                        }
                                         required
-                                        style={{ width: '100%', padding: '7px', border: '1px solid #aaa', borderRadius: '4px' }}
+                                        className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
                                     />
                                 </div>
                                 <div>
-                                    <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>
-                                        Email del Cliente:
+                                    <label
+                                        htmlFor="turno-client-email"
+                                        className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                                    >
+                                        Email del Cliente
                                     </label>
-                                    <input 
+                                    <input
+                                        id="turno-client-email"
                                         type="email"
                                         placeholder="cliente@correo.com"
                                         value={formData.clientEmail}
-                                        onChange={e => setFormData({ ...formData, clientEmail: e.target.value })}
+                                        onChange={(e) =>
+                                            setFormData((prev) => ({ ...prev, clientEmail: e.target.value }))
+                                        }
                                         required
-                                        style={{ width: '100%', padding: '7px', border: '1px solid #aaa', borderRadius: '4px' }}
+                                        className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
                                     />
                                 </div>
                             </>
                         )}
 
                         <div>
-                            <label style={{ display: 'block', fontWeight: 'bold', marginBottom: '4px' }}>
-                                Teléfono de Contacto:
+                            <label
+                                htmlFor="turno-client-phone"
+                                className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
+                            >
+                                Teléfono de Contacto
                             </label>
-                            <input 
+                            <input
+                                id="turno-client-phone"
                                 type="tel"
-                                placeholder="+54911..."
+                                placeholder="+54 9 11..."
                                 value={formData.clientPhone}
-                                onChange={e => setFormData({ ...formData, clientPhone: e.target.value })}
-                                style={{ width: '100%', padding: '7px', border: '1px solid #aaa', borderRadius: '4px' }}
+                                onChange={(e) =>
+                                    setFormData((prev) => ({ ...prev, clientPhone: e.target.value }))
+                                }
+                                className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
                             />
                         </div>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ fontSize: '0.95rem' }}>
-                            Precio Total Estimado: <strong style={{ color: '#27ae60', fontSize: '1.2rem' }}>${formData.price}</strong> ({formData.durationMinutes} min)
+                    <div className="pt-4 border-t border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="text-sm text-muted">
+                            Precio total estimado:{' '}
+                            <strong className="font-display font-extrabold text-xl text-smoke ml-1">
+                                ${formData.price}
+                            </strong>
+                            <span className="ml-2 text-xs text-amber-500 bg-autumn/15 border border-autumn/40 px-2.5 py-0.5 rounded-full font-bold">
+                                {formData.durationMinutes} min
+                            </span>
                         </div>
                         <button
                             type="submit"
-                            style={{
-                                backgroundColor: '#27ae60',
-                                color: '#ffffff',
-                                border: 'none',
-                                padding: '10px 20px',
-                                borderRadius: '4px',
-                                fontWeight: 'bold',
-                                cursor: 'pointer',
-                                fontSize: '1rem'
-                            }}
+                            className="bg-autumn hover:bg-autumnHover text-smoke font-bold text-xs uppercase tracking-[0.12em] px-6 py-3.5 rounded-lg transition-all shadow-lg shadow-autumn/20 cursor-pointer"
                         >
                             Confirmar y Agendar Turno
                         </button>
                     </div>
                 </form>
-            </div>
+            </section>
 
             {/* SECCIÓN 2: LISTADO DE TURNOS */}
-            <div 
-                style={{ 
-                    backgroundColor: '#ffffff', 
-                    border: '1px solid #bdc3c7', 
-                    borderRadius: '6px', 
-                    padding: '18px' 
-                }}
-            >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                    <h3 style={{ margin: 0 }}>
-                        📋 Listado de Turnos ({appointments.length})
-                    </h3>
-                    <span style={{ fontSize: '0.85rem', color: '#666' }}>
+            <section className="bg-cartoon border border-subtle rounded-2xl p-6 sm:p-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-6 border-b border-subtle">
+                    <h2 className="font-display font-bold text-lg sm:text-xl text-smoke">
+                        Listado de Turnos ({appointments.length})
+                    </h2>
+                    <span className="text-xs text-muted">
                         {currentUser.role === 'client' && 'Mostrando únicamente tus turnos solicitados'}
-                        {currentUser.role === 'barber' && 'Mostrando turnos asignados a ti'}
+                        {currentUser.role === 'barber' && 'Mostrando turnos asignados a vos'}
                         {currentUser.role === 'admin' && 'Mostrando todos los turnos del establecimiento'}
                     </span>
                 </div>
 
                 {appointments.length === 0 ? (
-                    <div style={{ padding: '30px', textAlign: 'center', color: '#7f8c8d', backgroundColor: '#f9f9f9', borderRadius: '4px' }}>
+                    <div className="bg-onyx border border-dashed border-subtle rounded-xl p-10 text-center text-muted text-sm">
                         No hay turnos registrados en este momento.
                     </div>
                 ) : (
-                    <div style={{ overflowX: 'auto' }}>
-                        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
+                    <div className="overflow-x-auto rounded-xl border border-subtle">
+                        <table className="data-table">
                             <thead>
-                                <tr style={{ backgroundColor: '#2c3e50', color: '#ffffff' }}>
-                                    <th style={{ padding: '10px', border: '1px solid #34495e' }}>Fecha / Hora</th>
-                                    <th style={{ padding: '10px', border: '1px solid #34495e' }}>Cliente</th>
-                                    <th style={{ padding: '10px', border: '1px solid #34495e' }}>Barbero</th>
-                                    <th style={{ padding: '10px', border: '1px solid #34495e' }}>Servicio</th>
-                                    <th style={{ padding: '10px', border: '1px solid #34495e' }}>Precio</th>
-                                    <th style={{ padding: '10px', border: '1px solid #34495e' }}>Estado</th>
-                                    <th style={{ padding: '10px', border: '1px solid #34495e' }}>Notas / Review</th>
-                                    <th style={{ padding: '10px', border: '1px solid #34495e', textAlign: 'center' }}>Acciones</th>
+                                <tr>
+                                    <th>Fecha / Hora</th>
+                                    <th>Cliente</th>
+                                    <th>Barbero</th>
+                                    <th>Servicio</th>
+                                    <th>Precio</th>
+                                    <th>Estado</th>
+                                    <th>Notas / Reseña</th>
+                                    <th className="text-center">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {appointments.map(app => {
-                                    // Colores sólidos para los estados
-                                    const statusBadgeColor = 
-                                        app.status === 'completed' ? '#2ecc71' :
-                                        app.status === 'confirmed' ? '#3498db' :
-                                        app.status === 'pending' ? '#f39c12' : '#e74c3c';
-
-                                    const isBarberOrAdmin = currentUser.role === 'admin' || currentUser.role === 'barber';
+                                {appointments.map((app) => {
+                                    const statusInfo = statusConfig[app.status] || {
+                                        label: app.status,
+                                        className: 'bg-subtle text-smoke border-subtle',
+                                    };
+                                    const isBarberOrAdmin =
+                                        currentUser.role === 'admin' || currentUser.role === 'barber';
                                     const isClient = currentUser.role === 'client';
 
                                     return (
-                                        <tr key={app._id} style={{ borderBottom: '1px solid #ddd' }}>
-                                            <td style={{ padding: '10px', fontWeight: 'bold' }}>
+                                        <tr key={app._id}>
+                                            <td className="font-semibold text-smoke whitespace-nowrap">
                                                 {formatDate(app.date)}
                                             </td>
 
-                                            <td style={{ padding: '10px' }}>
-                                                <div><strong>{app.clientName}</strong></div>
-                                                <div style={{ fontSize: '0.8rem', color: '#666' }}>{app.clientEmail}</div>
+                                            <td>
+                                                <div className="font-semibold text-smoke">{app.clientName}</div>
+                                                <div className="text-xs text-muted">{app.clientEmail}</div>
                                                 {app.clientPhone && (
-                                                    <a 
+                                                    <a
                                                         href={`https://wa.me/${app.clientPhone.replace(/[^0-9]/g, '')}?text=Hola%20${encodeURIComponent(app.clientName)},%20te%20escribimos%20por%20tu%20turno.`}
                                                         target="_blank"
                                                         rel="noreferrer"
-                                                        style={{ 
-                                                            display: 'inline-block',
-                                                            marginTop: '3px',
-                                                            backgroundColor: '#25D366', 
-                                                            color: '#fff', 
-                                                            padding: '2px 6px', 
-                                                            borderRadius: '3px', 
-                                                            fontSize: '0.75rem', 
-                                                            textDecoration: 'none',
-                                                            fontWeight: 'bold'
-                                                        }}
+                                                        className="inline-block mt-1.5 bg-emerald-950/50 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-md text-[11px] font-semibold transition-colors"
                                                     >
-                                                        💬 WhatsApp
+                                                        WhatsApp
                                                     </a>
                                                 )}
                                             </td>
 
-                                            <td style={{ padding: '10px' }}>
-                                                {app.barberName || app.barberUsername || 'Sin Asignar'}
+                                            <td className="text-smoke">
+                                                {app.barberName || app.barberUsername || 'Sin asignar'}
                                             </td>
 
-                                            <td style={{ padding: '10px' }}>
-                                                {app.service}
-                                            </td>
+                                            <td className="text-smoke">{app.service}</td>
 
-                                            <td style={{ padding: '10px', fontWeight: 'bold', color: '#27ae60' }}>
+                                            <td className="font-extrabold text-smoke whitespace-nowrap">
                                                 ${app.price || 0}
                                             </td>
 
-                                            <td style={{ padding: '10px' }}>
-                                                <span 
-                                                    style={{ 
-                                                        backgroundColor: statusBadgeColor, 
-                                                        color: '#ffffff', 
-                                                        padding: '4px 8px', 
-                                                        borderRadius: '4px',
-                                                        fontWeight: 'bold',
-                                                        fontSize: '0.8rem',
-                                                        textTransform: 'uppercase'
-                                                    }}
+                                            <td>
+                                                <span
+                                                    className={`inline-block px-2.5 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider whitespace-nowrap ${statusInfo.className}`}
                                                 >
-                                                    {app.status}
+                                                    {statusInfo.label}
                                                 </span>
                                             </td>
 
                                             {/* Notas y Calificaciones */}
-                                            <td style={{ padding: '10px' }}>
-                                                {/* Notas técnicas del barbero */}
+                                            <td className="min-w-[210px]">
                                                 {app.notes && (
-                                                    <div style={{ fontSize: '0.85rem', marginBottom: '4px', backgroundColor: '#fcf3cf', padding: '4px', borderRadius: '3px' }}>
-                                                        📝 <strong>Corte:</strong> {app.notes}
+                                                    <div className="bg-onyx border border-subtle rounded-lg p-2.5 text-xs text-smoke/90 mb-2">
+                                                        <strong className="text-autumn">Corte:</strong> {app.notes}
                                                     </div>
                                                 )}
 
-                                                {/* Calificación del cliente */}
                                                 {app.rating?.stars ? (
-                                                    <div style={{ fontSize: '0.85rem', color: '#d35400' }}>
-                                                        {'★'.repeat(app.rating.stars)}{'☆'.repeat(5 - app.rating.stars)}
-                                                        {app.rating.comment && ` - "${app.rating.comment}"`}
+                                                    <div className="text-xs text-amber-400">
+                                                        {'★'.repeat(app.rating.stars)}
+                                                        {'☆'.repeat(5 - app.rating.stars)}
+                                                        {app.rating.comment && (
+                                                            <span className="text-muted"> — &ldquo;{app.rating.comment}&rdquo;</span>
+                                                        )}
                                                     </div>
                                                 ) : app.status === 'completed' && isClient ? (
                                                     <div>
                                                         {ratingId === app._id ? (
-                                                            <div style={{ backgroundColor: '#ebf5fb', padding: '6px', borderRadius: '4px' }}>
-                                                                <div style={{ marginBottom: '4px' }}>
-                                                                    <label style={{ fontSize: '0.8rem' }}>Estrellas (1 a 5): </label>
-                                                                    <select 
-                                                                        value={ratingStars} 
-                                                                        onChange={e => setRatingStars(Number(e.target.value))}
+                                                            <div className="bg-onyx border border-subtle rounded-xl p-3 space-y-2">
+                                                                <div>
+                                                                    <label className="block text-[10px] font-bold uppercase tracking-wider text-muted mb-1">
+                                                                        Estrellas (1 a 5)
+                                                                    </label>
+                                                                    <select
+                                                                        value={ratingStars}
+                                                                        onChange={(e) => setRatingStars(Number(e.target.value))}
+                                                                        className="w-full bg-cartoon border border-subtle focus:border-autumn rounded-md px-2.5 py-1.5 text-xs text-smoke focus:outline-none"
                                                                     >
                                                                         <option value={5}>5 ★★★★★</option>
                                                                         <option value={4}>4 ★★★★☆</option>
@@ -508,57 +533,66 @@ export default function Turnos() {
                                                                         <option value={1}>1 ★☆☆☆☆</option>
                                                                     </select>
                                                                 </div>
-                                                                <input 
-                                                                    type="text" 
-                                                                    placeholder="Comentario sobre el corte..." 
-                                                                    value={ratingComment} 
-                                                                    onChange={e => setRatingComment(e.target.value)}
-                                                                    style={{ width: '100%', marginBottom: '4px', padding: '4px', fontSize: '0.8rem' }}
+                                                                <input
+                                                                    type="text"
+                                                                    placeholder="Comentario sobre el corte..."
+                                                                    value={ratingComment}
+                                                                    onChange={(e) => setRatingComment(e.target.value)}
+                                                                    className="w-full bg-cartoon border border-subtle focus:border-autumn rounded-md px-2.5 py-1.5 text-xs text-smoke placeholder:text-muted/40 focus:outline-none"
                                                                 />
-                                                                <button 
-                                                                    onClick={() => handleRate(app._id)}
-                                                                    style={{ backgroundColor: '#2980b9', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.75rem', marginRight: '4px' }}
-                                                                >
-                                                                    Enviar Review
-                                                                </button>
-                                                                <button 
-                                                                    onClick={() => setRatingId(null)}
-                                                                    style={{ backgroundColor: '#7f8c8d', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.75rem' }}
-                                                                >
-                                                                    Cancelar
-                                                                </button>
+                                                                <div className="flex gap-2">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => handleRate(app._id)}
+                                                                        className="bg-autumn hover:bg-autumnHover text-smoke px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer"
+                                                                    >
+                                                                        Enviar reseña
+                                                                    </button>
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setRatingId(null)}
+                                                                        className="bg-cartoon hover:bg-subtle text-muted hover:text-smoke border border-subtle px-3 py-1 rounded-md text-[11px] font-semibold cursor-pointer"
+                                                                    >
+                                                                        Cancelar
+                                                                    </button>
+                                                                </div>
                                                             </div>
                                                         ) : (
                                                             <button
-                                                                onClick={() => { setRatingId(app._id); setRatingStars(5); }}
-                                                                style={{ backgroundColor: '#f39c12', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold' }}
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    setRatingId(app._id);
+                                                                    setRatingStars(5);
+                                                                }}
+                                                                className="bg-autumn/15 hover:bg-autumn/25 text-amber-400 border border-autumn/40 px-3 py-1 rounded-md text-xs font-bold cursor-pointer transition-colors"
                                                             >
-                                                                ⭐ Calificar
+                                                                Calificar
                                                             </button>
                                                         )}
                                                     </div>
                                                 ) : null}
 
-                                                {/* Edición de notas para el barbero */}
                                                 {isBarberOrAdmin && editingNotesId === app._id && (
-                                                    <div style={{ marginTop: '6px', backgroundColor: '#eaeded', padding: '6px', borderRadius: '4px' }}>
-                                                        <textarea 
+                                                    <div className="mt-2 bg-onyx border border-subtle rounded-xl p-3 space-y-2">
+                                                        <textarea
                                                             rows="2"
                                                             value={notesText}
-                                                            onChange={e => setNotesText(e.target.value)}
-                                                            placeholder="Notas del corte (ej. maquina 1.5, tijera arriba)..."
-                                                            style={{ width: '100%', padding: '4px', fontSize: '0.8rem' }}
+                                                            onChange={(e) => setNotesText(e.target.value)}
+                                                            placeholder="Notas del corte (ej. máquina 1.5, tijera arriba)..."
+                                                            className="w-full bg-cartoon border border-subtle focus:border-autumn rounded-md px-2.5 py-1.5 text-xs text-smoke placeholder:text-muted/40 focus:outline-none"
                                                         />
-                                                        <div style={{ marginTop: '4px', display: 'flex', gap: '4px' }}>
-                                                            <button 
+                                                        <div className="flex gap-2">
+                                                            <button
+                                                                type="button"
                                                                 onClick={() => handleSaveNotes(app._id)}
-                                                                style={{ backgroundColor: '#27ae60', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.75rem' }}
+                                                                className="bg-autumn hover:bg-autumnHover text-smoke px-3 py-1 rounded-md text-[11px] font-bold cursor-pointer"
                                                             >
-                                                                Guardar Ficha
+                                                                Guardar ficha
                                                             </button>
-                                                            <button 
+                                                            <button
+                                                                type="button"
                                                                 onClick={() => setEditingNotesId(null)}
-                                                                style={{ backgroundColor: '#95a5a6', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.75rem' }}
+                                                                className="bg-cartoon hover:bg-subtle text-muted hover:text-smoke border border-subtle px-3 py-1 rounded-md text-[11px] font-semibold cursor-pointer"
                                                             >
                                                                 Cerrar
                                                             </button>
@@ -568,55 +602,58 @@ export default function Turnos() {
                                             </td>
 
                                             {/* Acciones */}
-                                            <td style={{ padding: '10px', textAlign: 'center' }}>
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'center' }}>
-                                                    {/* Barbero/Admin: Confirmar */}
+                                            <td className="text-center">
+                                                <div className="flex flex-col gap-1.5 min-w-[130px]">
                                                     {isBarberOrAdmin && app.status === 'pending' && (
                                                         <button
+                                                            type="button"
                                                             onClick={() => handleStatusChange(app._id, 'confirmed')}
-                                                            style={{ backgroundColor: '#3498db', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold', width: '100%' }}
+                                                            className="w-full bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                                                         >
-                                                            ✓ Confirmar
+                                                            Confirmar
                                                         </button>
                                                     )}
 
-                                                    {/* Barbero/Admin: Marcar Completado */}
                                                     {isBarberOrAdmin && app.status === 'confirmed' && (
                                                         <button
+                                                            type="button"
                                                             onClick={() => handleStatusChange(app._id, 'completed')}
-                                                            style={{ backgroundColor: '#2ecc71', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold', width: '100%' }}
+                                                            className="w-full bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                                                         >
-                                                            ✓ Atendido / Pago
+                                                            Atendido / Pago
                                                         </button>
                                                     )}
 
-                                                    {/* Barbero/Admin: Ficha de notas */}
                                                     {isBarberOrAdmin && editingNotesId !== app._id && (
                                                         <button
-                                                            onClick={() => { setEditingNotesId(app._id); setNotesText(app.notes || ''); }}
-                                                            style={{ backgroundColor: '#95a5a6', color: '#fff', border: 'none', padding: '3px 6px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.75rem', width: '100%' }}
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setEditingNotesId(app._id);
+                                                                setNotesText(app.notes || '');
+                                                            }}
+                                                            className="w-full bg-onyx hover:bg-subtle text-smoke border border-subtle px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                                                         >
-                                                            📝 {app.notes ? 'Editar Nota' : '+ Nota Corte'}
+                                                            {app.notes ? 'Editar nota' : '+ Nota corte'}
                                                         </button>
                                                     )}
 
-                                                    {/* Cliente: Cancelar turno */}
                                                     {isClient && (app.status === 'pending' || app.status === 'confirmed') && (
                                                         <button
+                                                            type="button"
                                                             onClick={() => handleStatusChange(app._id, 'cancelled')}
-                                                            style={{ backgroundColor: '#e74c3c', color: '#fff', border: 'none', padding: '4px 8px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold', width: '100%' }}
+                                                            className="w-full bg-red-500/15 hover:bg-red-500/25 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer"
                                                         >
-                                                            ✕ Cancelar
+                                                            Cancelar
                                                         </button>
                                                     )}
 
-                                                    {/* Admin: Eliminar */}
                                                     {currentUser.role === 'admin' && (
                                                         <button
+                                                            type="button"
                                                             onClick={() => handleDelete(app._id)}
-                                                            style={{ backgroundColor: '#c0392b', color: '#fff', border: 'none', padding: '3px 6px', borderRadius: '3px', cursor: 'pointer', fontSize: '0.75rem', width: '100%' }}
+                                                            className="w-full bg-red-950/50 hover:bg-red-900/70 text-red-200 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                                                         >
-                                                            🗑️ Eliminar
+                                                            Eliminar
                                                         </button>
                                                     )}
                                                 </div>
@@ -628,7 +665,7 @@ export default function Turnos() {
                         </table>
                     </div>
                 )}
-            </div>
+            </section>
         </div>
     );
 }

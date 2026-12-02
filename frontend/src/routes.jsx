@@ -15,7 +15,12 @@ const routes = [
         element: <Home />,
     },
     {
-        // 2. Sistema interno y panel de gestión envuelto en MainLayout
+        // 2. Pantalla de acceso a pantalla completa
+        path: '/login',
+        element: <Login />,
+    },
+    {
+        // 3. Sistema interno y panel de gestión envuelto en MainLayout
         element: (
             <MainLayout>
                 <Outlet />
@@ -29,10 +34,6 @@ const routes = [
             {
                 path: '/servicios',
                 element: <Services />,
-            },
-            {
-                path: '/login',
-                element: <Login />,
             },
             {
                 path: '/users',

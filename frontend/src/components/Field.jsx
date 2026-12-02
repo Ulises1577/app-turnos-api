@@ -1,14 +1,19 @@
 export default function Field({
-    label, 
+    label,
     children,
-    required = false
+    required = false,
 }) {
-    return <div
-        class="field">
-        <label>     
-            {required && <span style={{ color: 'red'}} title="Este dato es obligatorio"> * </span>}
-            {label}
-             </label>
-        {children}
-    </div>;
+    return (
+        <div className="field">
+            <label>
+                {label}
+                {required && (
+                    <span className="text-autumn ml-1" title="Este dato es obligatorio">
+                        *
+                    </span>
+                )}
+            </label>
+            {children}
+        </div>
+    );
 }

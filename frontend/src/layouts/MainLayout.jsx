@@ -4,39 +4,19 @@ import Menu from "../components/Menu";
 
 export default function MainLayout({ children }) {
     return (
-        <div 
-            style={{ 
-                minHeight: '100vh',
-                display: 'flex',
-                flexDirection: 'column',
-                fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-                backgroundColor: '#F0F1D9',
-                color: '#2C2A21'
-            }}
-        >
+        <div className="min-h-screen bg-onyx text-smoke font-inter antialiased flex flex-col selection:bg-autumn selection:text-smoke">
             <Header />
 
-            <div 
-                style={{ 
-                    flex: 1,
-                    display: 'flex',
-                    flexDirection: 'row',
-                }}
-            >
+            <div className="flex-1 flex flex-col lg:flex-row">
                 <Menu />
 
-                <main 
-                    style={{ 
-                        backgroundColor: '#F0F1D9',
-                        flex: 1,
-                        padding: '28px',
-                        overflowY: 'auto'
-                    }}
-                >
-                    {children}
+                <main className="flex-1 bg-onyx px-4 sm:px-8 lg:px-10 py-6 sm:py-8 overflow-y-auto">
+                    <div className="max-w-[1440px] mx-auto w-full">
+                        {children}
+                    </div>
                 </main>
             </div>
-            
+
             <Footer />
         </div>
     );

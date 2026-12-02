@@ -16,7 +16,7 @@ const heroSlides = [
     },
     {
         cornerTag: 'Tienda Oficial',
-        title: 'Catálogo de Herramientas Pro',
+        title: 'Catálogo de Herramientas',
         description: 'Equipamiento oficial de barbería: máquinas inalámbricas, trimmers zero-gap y tijeras de acero japonés para uso profesional.',
         image: 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1200&q=80',
         fallbackImage: localBlackFadeImg,
@@ -55,7 +55,6 @@ export default function HeroSection({ activeSection, onNavClick }) {
 
     function goToSlide(index) {
         remainingRef.current = SLIDE_DURATION_MS;
-        startedAtRef.current = Date.now();
         setCurrentSlide(index);
         setSlideCycle((prev) => prev + 1);
     }
@@ -99,7 +98,7 @@ export default function HeroSection({ activeSection, onNavClick }) {
 
             {/* 1. NAVBAR STICKY ALINEADA CON EL HERO */}
             <header className="sticky top-0 z-50 w-full bg-onyx/90 backdrop-blur-md border-b border-subtle">
-                <div className="max-w-7xl mx-auto px-6 sm:px-10 h-20 grid grid-cols-2 md:grid-cols-3 items-center">
+                <div className="max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-12 h-20 grid grid-cols-2 md:grid-cols-3 items-center">
                     {/* Logo BF alineado con el borde izquierdo del contenido */}
                     <a
                         href="#inicio"
@@ -110,7 +109,7 @@ export default function HeroSection({ activeSection, onNavClick }) {
                     </a>
 
                     {/* Enlaces centrados con subrayado hover */}
-                    <nav className="hidden md:flex items-center justify-self-center gap-8 text-sm">
+                    <nav className="hidden md:flex items-center justify-self-center gap-6 lg:gap-10 xl:gap-12 text-sm">
                         {navLinks.map((link) => (
                             <a
                                 key={link.id}
@@ -137,24 +136,24 @@ export default function HeroSection({ activeSection, onNavClick }) {
             </header>
 
             {/* 2. HERO SECTION */}
-            <section id="inicio" className="relative min-h-[calc(100vh-5rem)] flex items-center py-12 lg:py-16 overflow-hidden">
+            <section id="inicio" className="relative min-h-[calc(100vh-5rem)] flex items-center py-8 sm:py-10 lg:py-12 overflow-hidden">
                 <div
                     id="hero-interactive-area"
                     onMouseEnter={handleHeroMouseEnter}
                     onMouseLeave={handleHeroMouseLeave}
-                    className={`max-w-7xl w-full mx-auto px-6 sm:px-10 relative z-10 ${isPaused ? 'paused' : ''}`}
+                    className={`max-w-[1720px] w-full mx-auto px-6 sm:px-10 lg:px-12 relative z-10 ${isPaused ? 'paused' : ''}`}
                 >
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
                         {/* COLUMNA IZQUIERDA (5 columnas): Identidad y Textos */}
-                        <div className="lg:col-span-5 flex flex-col justify-between space-y-8">
+                        <div className="lg:col-span-5 flex flex-col justify-center space-y-8 lg:space-y-9">
                             <div>
-                                <h1 className="font-display font-extrabold text-6xl sm:text-7xl xl:text-[5.2rem] leading-[0.9] tracking-tight uppercase text-smoke mb-6">
+                                <h1 className="font-display font-extrabold text-5xl sm:text-6xl lg:text-[4.25rem] xl:text-[5rem] 2xl:text-[5.75rem] leading-[0.92] tracking-tight uppercase text-smoke mb-6">
                                     BLACK
                                     <br />
                                     FADE
                                 </h1>
 
-                                <div className="relative min-h-[120px]">
+                                <div className="relative min-h-[124px] sm:min-h-[132px]">
                                     {heroSlides.map((slide, idx) => (
                                         <div
                                             key={slide.cornerTag}
@@ -166,10 +165,10 @@ export default function HeroSection({ activeSection, onNavClick }) {
                                                     : 'opacity-0 translate-y-2 pointer-events-none'
                                             }`}
                                         >
-                                            <h2 className="font-display font-bold text-xl sm:text-2xl uppercase tracking-wide text-autumn mb-2">
+                                            <h2 className="font-display font-bold text-xl sm:text-2xl 2xl:text-[1.65rem] uppercase tracking-wide text-autumn mb-2.5">
                                                 {slide.title}
                                             </h2>
-                                            <p className="text-muted text-base leading-relaxed max-w-md">
+                                            <p className="text-muted text-base sm:text-[1.05rem] leading-relaxed max-w-xl">
                                                 {slide.description}
                                             </p>
                                         </div>
@@ -178,7 +177,7 @@ export default function HeroSection({ activeSection, onNavClick }) {
                             </div>
 
                             {/* Botones Fijos */}
-                            <div className="flex flex-wrap items-center gap-4">
+                            <div className="flex flex-wrap items-center gap-4 pt-1">
                                 <button
                                     type="button"
                                     onClick={() => navigate('/login')}
@@ -197,14 +196,14 @@ export default function HeroSection({ activeSection, onNavClick }) {
                             </div>
 
                             {/* Indicadores de progreso */}
-                            <div className="flex items-center gap-3 pt-2">
+                            <div className="flex items-center gap-3.5 pt-2">
                                 {heroSlides.map((item, idx) => (
                                     <button
                                         key={item.cornerTag}
                                         type="button"
                                         onClick={() => goToSlide(idx)}
                                         aria-label={`Ver ${item.cornerTag}`}
-                                        className="h-1.5 w-14 bg-cartoon rounded-full overflow-hidden cursor-pointer"
+                                        className="h-1.5 w-16 sm:w-20 bg-cartoon rounded-full overflow-hidden cursor-pointer"
                                     >
                                         <div
                                             key={currentSlide === idx ? slideCycle : `idle-${idx}`}
@@ -237,13 +236,13 @@ export default function HeroSection({ activeSection, onNavClick }) {
                                             />
                                         </div>
                                     ))}
+                                </div>
 
-                                    {/* Etiqueta flotante superior */}
-                                    <div className="absolute top-6 right-14 z-10 bg-onyx/85 backdrop-blur-md border border-subtle px-3.5 py-1 rounded-full">
-                                        <span className="text-[11px] font-bold uppercase tracking-wider text-smoke">
-                                            {heroSlides[currentSlide].cornerTag}
-                                        </span>
-                                    </div>
+                                {/* Etiqueta flotante superior sin recorte del clip-path */}
+                                <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 bg-onyx/85 backdrop-blur-md border border-subtle px-3.5 py-1 rounded-full">
+                                    <span className="text-[11px] font-bold uppercase tracking-wider text-smoke">
+                                        {heroSlides[currentSlide].cornerTag}
+                                    </span>
                                 </div>
                             </div>
                         </div>
