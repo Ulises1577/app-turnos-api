@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useLogin from '../services/useLogin';
 import useApi from '../services/useApi';
 import interiorLocalImg from '../assets/local_interior_black_fade.svg';
@@ -7,18 +7,14 @@ import interiorLocalImg from '../assets/local_interior_black_fade.svg';
 export default function Login() {
     const navigate = useNavigate();
     const { login } = useLogin();
-    const { saveUserSession, postJson } = useApi();
+    const { saveUserSession } = useApi();
 
-    const [isRegisterMode, setIsRegisterMode] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
 
     const [formData, setFormData] = useState({
         username: '',
-        displayName: '',
-        email: '',
-        phone: '',
         password: '',
     });
 
@@ -35,16 +31,6 @@ export default function Login() {
 
         try {
             const username = formData.username.trim();
-            if (isRegisterMode) {
-                await postJson('/users/register', {
-                    username,
-                    displayName: formData.displayName.trim(),
-                    email: formData.email.trim(),
-                    phone: formData.phone.trim(),
-                    password: formData.password,
-                });
-            }
-
             const res = await login({
                 username,
                 password: formData.password,
@@ -136,13 +122,11 @@ export default function Login() {
                         </span>
 
                         <h1 className="font-display font-extrabold text-3xl sm:text-[2rem] text-smoke mb-2">
-                            {isRegisterMode ? 'Crear cuenta' : 'Iniciar sesión'}
+                            Iniciar sesión
                         </h1>
 
                         <p className="text-muted text-sm leading-relaxed mb-7">
-                            {isRegisterMode
-                                ? 'Registrate para agendar tus turnos y gestionar tus compras en el catálogo.'
-                                : 'Ingresá para reservar tu turno, ver tu historial o administrar el salón.'}
+                            Ingresá para reservar tu turno, ver tu historial o administrar el salón.
                         </p>
 
                         {/* Mensaje de Error */}
@@ -172,66 +156,6 @@ export default function Login() {
                                     className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
                                 />
                             </div>
-
-                            {isRegisterMode && (
-                                <>
-                                    <div>
-                                        <label
-                                            htmlFor="displayName"
-                                            className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
-                                        >
-                                            Nombre completo
-                                        </label>
-                                        <input
-                                            id="displayName"
-                                            name="displayName"
-                                            type="text"
-                                            required
-                                            value={formData.displayName}
-                                            onChange={handleChange}
-                                            placeholder="Ej. Matías López"
-                                            className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="email"
-                                            className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
-                                        >
-                                            Correo electrónico
-                                        </label>
-                                        <input
-                                            id="email"
-                                            name="email"
-                                            type="email"
-                                            required
-                                            value={formData.email}
-                                            onChange={handleChange}
-                                            placeholder="tu@email.com"
-                                            className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="phone"
-                                            className="block text-[11px] font-bold uppercase tracking-wider text-muted mb-2"
-                                        >
-                                            Teléfono (opcional)
-                                        </label>
-                                        <input
-                                            id="phone"
-                                            name="phone"
-                                            type="tel"
-                                            value={formData.phone}
-                                            onChange={handleChange}
-                                            placeholder="+54 9 11..."
-                                            className="w-full bg-onyx border border-subtle focus:border-autumn rounded-lg px-4 py-3 text-sm text-smoke placeholder:text-muted/40 focus:outline-none transition-colors"
-                                        />
-                                    </div>
-                                </>
-                            )}
 
                             <div>
                                 <div className="flex items-center justify-between mb-2">
@@ -267,28 +191,20 @@ export default function Login() {
                                 disabled={loading}
                                 className="w-full bg-autumn hover:bg-autumnHover disabled:opacity-50 text-smoke font-bold text-xs uppercase tracking-[0.14em] py-3.5 rounded-lg transition-all duration-200 hover:shadow-lg hover:shadow-autumn/25 cursor-pointer mt-2"
                             >
-                                {loading
-                                    ? 'Procesando...'
-                                    : isRegisterMode
-                                      ? 'Registrarme'
-                                      : 'Ingresar'}
+                                {loading ? 'Procesando...' : 'Ingresar'}
                             </button>
                         </form>
 
-                        {/* Pie de la tarjeta: Alternar entre Login y Registro */}
+                        {/* Pie de la tarjeta: Enlace a Registro */}
                         <div className="mt-7 pt-5 border-t border-subtle text-center">
                             <p className="text-xs text-muted">
-                                {isRegisterMode ? '¿Ya tenés una cuenta?' : '¿No tenés cuenta?'}{' '}
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setIsRegisterMode((prev) => !prev);
-                                        setErrorMsg('');
-                                    }}
-                                    className="text-smoke hover:text-autumn font-semibold underline underline-offset-4 transition-colors cursor-pointer"
+                                ¿No tenés cuenta?{' '}
+                                <Link
+                                    to="/register"
+                                    className="text-smoke hover:text-autumn font-semibold underline underline-offset-4 transition-colors"
                                 >
-                                    {isRegisterMode ? 'Iniciá sesión' : 'Crear una cuenta'}
-                                </button>
+                                    Crear una cuenta
+                                </Link>
                             </p>
                         </div>
                     </div>

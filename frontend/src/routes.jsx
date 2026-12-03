@@ -4,9 +4,12 @@ import MainLayout from './layouts/MainLayout';
 import { Outlet } from 'react-router-dom';
 import NotFound from './pages/NotFound';
 import Login from './pages/Login';
+import Register from './pages/Register';
+import Catalog from './pages/Catalog';
 import Users from './pages/Users';
 import Turnos from './pages/Turnos';
 import Services from './pages/Services';
+import ProtectedRoute from './components/ProtectedRoute';
 
 const routes = [
     {
@@ -15,12 +18,21 @@ const routes = [
         element: <Home />,
     },
     {
-        // 2. Pantalla de acceso a pantalla completa
+        // 2. Catálogo público de herramientas
+        path: '/catalogo',
+        element: <Catalog />,
+    },
+    {
+        // 3. Pantallas de acceso y registro público a pantalla completa
         path: '/login',
         element: <Login />,
     },
     {
-        // 3. Sistema interno y panel de gestión envuelto en MainLayout
+        path: '/register',
+        element: <Register />,
+    },
+    {
+        // 4. Sistema interno y panel de gestión envuelto en MainLayout
         element: (
             <MainLayout>
                 <Outlet />
@@ -29,15 +41,27 @@ const routes = [
         children: [
             {
                 path: '/turnos',
-                element: <Turnos />,
+                element: (
+                    <ProtectedRoute redirectTo="/login">
+                        <Turnos />
+                    </ProtectedRoute>
+                ),
             },
             {
                 path: '/servicios',
-                element: <Services />,
+                element: (
+                    <ProtectedRoute>
+                        <Services />
+                    </ProtectedRoute>
+                ),
             },
             {
                 path: '/users',
-                element: <Users />,
+                element: (
+                    <ProtectedRoute allowedRoles={['admin']} redirectTo="/turnos">
+                        <Users />
+                    </ProtectedRoute>
+                ),
             },
             {
                 path: '/about',

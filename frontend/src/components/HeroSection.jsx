@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import localBlackFadeImg from '../assets/local_black_fade.svg';
 import interiorLocalImg from '../assets/local_interior_black_fade.svg';
 
@@ -24,14 +24,7 @@ const heroSlides = [
     },
 ];
 
-const navLinks = [
-    { id: 'inicio', label: 'Inicio' },
-    { id: 'servicios', label: 'Servicios' },
-    { id: 'catalogo', label: 'Catálogo' },
-    { id: 'nosotros', label: 'Sobre nosotros' },
-];
-
-export default function HeroSection({ activeSection, onNavClick }) {
+export default function HeroSection() {
     const navigate = useNavigate();
     const [currentSlide, setCurrentSlide] = useState(0);
     const [slideCycle, setSlideCycle] = useState(0);
@@ -96,46 +89,7 @@ export default function HeroSection({ activeSection, onNavClick }) {
                 </defs>
             </svg>
 
-            {/* 1. NAVBAR STICKY ALINEADA CON EL HERO */}
-            <header className="sticky top-0 z-50 w-full bg-onyx/90 backdrop-blur-md border-b border-subtle">
-                <div className="max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-12 h-20 grid grid-cols-2 md:grid-cols-3 items-center">
-                    {/* Logo BF alineado con el borde izquierdo del contenido */}
-                    <a
-                        href="#inicio"
-                        onClick={(e) => onNavClick(e, 'inicio')}
-                        className="justify-self-start font-display font-extrabold text-2xl tracking-wider uppercase text-smoke hover:text-autumn transition-colors focus:outline-none"
-                    >
-                        BF
-                    </a>
-
-                    {/* Enlaces centrados con subrayado hover */}
-                    <nav className="hidden md:flex items-center justify-self-center gap-6 lg:gap-10 xl:gap-12 text-sm">
-                        {navLinks.map((link) => (
-                            <a
-                                key={link.id}
-                                href={`#${link.id}`}
-                                onClick={(e) => onNavClick(e, link.id)}
-                                className={`landing-nav-link ${activeSection === link.id ? 'active' : ''}`}
-                            >
-                                {link.label}
-                            </a>
-                        ))}
-                    </nav>
-
-                    {/* Botón Ingresar (10% Acento Autumn) */}
-                    <div className="justify-self-end flex items-center gap-3">
-                        <button
-                            type="button"
-                            onClick={() => navigate('/login')}
-                            className="bg-autumn hover:bg-autumnHover text-smoke font-bold text-sm px-6 py-2.5 rounded-full transition-all duration-200 hover:scale-105 shadow-lg shadow-autumn/25 cursor-pointer"
-                        >
-                            Ingresar
-                        </button>
-                    </div>
-                </div>
-            </header>
-
-            {/* 2. HERO SECTION */}
+            {/* HERO SECTION */}
             <section id="inicio" className="relative min-h-[calc(100vh-5rem)] flex items-center py-8 sm:py-10 lg:py-12 overflow-hidden">
                 <div
                     id="hero-interactive-area"
@@ -186,13 +140,12 @@ export default function HeroSection({ activeSection, onNavClick }) {
                                     Reservar ahora
                                 </button>
 
-                                <a
-                                    href="#catalogo"
-                                    onClick={(e) => onNavClick(e, 'catalogo')}
+                                <Link
+                                    to="/catalogo"
                                     className="bg-cartoon hover:bg-autumn text-smoke border border-subtle hover:border-autumn font-semibold text-sm sm:text-base px-6 py-3.5 rounded-full transition-colors duration-200"
                                 >
                                     Explorar catálogo
-                                </a>
+                                </Link>
                             </div>
 
                             {/* Indicadores de progreso */}

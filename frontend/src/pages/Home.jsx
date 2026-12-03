@@ -1,11 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import useApi from '../services/useApi';
 import localBlackFadeImg from '../assets/local_black_fade.svg';
 import cortePeloImg from '../assets/corte-pelo.jpeg';
 import corteBarbaImg from '../assets/perfilado-barba.jpg';
 import corteBarbaPeloImg from '../assets/corte-pelo-barba.jpg';
 import corteInfantilImg from '../assets/corte_infantil.svg';
+import Header from '../components/Header';
 import HeroSection from '../components/HeroSection';
+import ProductCard from '../components/ProductCard';
+
+const categoryLabels = {
+    maquinas: 'Máquinas',
+    patilleras: 'Patilleras',
+    tijeras: 'Tijeras',
+    afeitado: 'Afeitado',
+    insumos: 'Insumos',
+    accesorios: 'Accesorios',
+};
 
 const serviceImagesByName = {
     'Corte de Pelo': cortePeloImg,
@@ -49,38 +61,51 @@ const defaultServices = [
     },
 ];
 
-const catalogProducts = [
+const defaultCatalogProducts = [
     {
-        id: 'cat-1',
-        badge: 'Más Vendida',
+        _id: 'cat-1',
         name: 'Clipper Black Fade Pro',
+        brand: 'Black Fade',
+        category: 'maquinas',
         description: 'Motor magnético de 10.000 RPM con cuchilla fade de carbono.',
-        price: '$145.000',
+        price: 145000,
+        stock: 6,
     },
     {
-        id: 'cat-2',
+        _id: 'cat-2',
         name: 'Trimmer Patillera Zero-Gap',
+        brand: 'Wahl',
+        category: 'patilleras',
         description: 'Cuchilla en T expuesta 360° ideal para marcados y diseños.',
-        price: '$118.000',
+        price: 118000,
+        stock: 3,
     },
     {
-        id: 'cat-3',
+        _id: 'cat-3',
         name: 'Set Tijeras Acero Japonés 6"',
+        brand: 'Mizutani',
+        category: 'tijeras',
         description: 'Corte filo navaja + pulidora de 30 dientes con estuche de cuero.',
-        price: '$89.000',
+        price: 89000,
+        stock: 5,
     },
     {
-        id: 'cat-4',
+        _id: 'cat-4',
         name: 'Shaver Foil Titanium',
+        brand: 'BabylissPro',
+        category: 'afeitado',
         description: 'Afeitadora hipoalergénica de doble lámina para terminación al ras.',
-        price: '$95.000',
+        price: 95000,
+        stock: 8,
     },
 ];
 
 export default function Home() {
     const { getJson } = useApi();
-    const [activeSection, setActiveSection] = useState('inicio');
     const [services, setServices] = useState(defaultServices);
+    const [featuredProducts, setFeaturedProducts] = useState(defaultCatalogProducts);
+    const [cartNotice, setCartNotice] = useState('');
+    const cartTimerRef = useRef(null);
 
     useEffect(() => {
         getJson('/services')
@@ -89,21 +114,43 @@ export default function Home() {
                 else setServices(defaultServices);
             })
             .catch(() => setServices(defaultServices));
+
+        getJson('/products')
+            .then((data) => {
+                if (Array.isArray(data) && data.length > 0) {
+                    setFeaturedProducts(data.slice(0, 4));
+                } else {
+                    setFeaturedProducts(defaultCatalogProducts);
+                }
+            })
+            .catch(() => setFeaturedProducts(defaultCatalogProducts));
+
+        return () => {
+            if (cartTimerRef.current) clearTimeout(cartTimerRef.current);
+        };
     }, [getJson]);
 
     function handleNavClick(e, sectionId) {
         e.preventDefault();
-        setActiveSection(sectionId);
         const element = document.getElementById(sectionId);
         if (element) {
             element.scrollIntoView({ behavior: 'smooth' });
         }
     }
 
+    function handleAddToCart(product) {
+        setCartNotice(`"${product.name}" seleccionado. El carrito estará disponible en el próximo sprint.`);
+        if (cartTimerRef.current) clearTimeout(cartTimerRef.current);
+        cartTimerRef.current = setTimeout(() => {
+            setCartNotice('');
+        }, 3500);
+    }
+
     return (
         <div className="min-h-screen bg-onyx text-smoke font-inter antialiased selection:bg-autumn selection:text-smoke">
-            {/* NAVBAR Y HERO MODULAR */}
-            <HeroSection activeSection={activeSection} onNavClick={handleNavClick} />
+            <Header />
+
+            <HeroSection />
 
             {/* ========================================================= */}
             {/* SECCIÓN SERVICIOS (30% Cartoon Black + 10% Autumn)        */}
@@ -177,37 +224,18 @@ export default function Home() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-                        {catalogProducts.map((product) => (
-                            <div
-                                key={product.id}
-                                className="bg-cartoon border border-subtle hover:border-autumn rounded-xl p-5 flex flex-col justify-between transition-all"
-                            >
-                                <div>
-                                    <div className="relative h-44 sm:h-48 rounded-lg overflow-hidden mb-4 bg-onyx border border-dashed border-subtle">
-                                        {product.badge && (
-                                            <span className="absolute top-2.5 left-2.5 z-10 bg-autumn text-smoke text-[10px] font-bold uppercase px-2.5 py-0.5 rounded">
-                                                {product.badge}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <h3 className="font-display font-bold text-base sm:text-lg text-smoke mb-1.5">
-                                        {product.name}
-                                    </h3>
-                                    <p className="text-muted text-xs sm:text-sm leading-relaxed mb-4">
-                                        {product.description}
-                                    </p>
-                                </div>
-                                <div className="pt-3 border-t border-subtle flex items-center justify-between">
-                                    <span className="font-extrabold text-lg text-smoke">{product.price}</span>
-                                    <button
-                                        type="button"
-                                        className="text-xs font-bold bg-onyx hover:bg-autumn text-smoke border border-subtle hover:border-autumn px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer"
-                                    >
-                                        Consultar
-                                    </button>
-                                </div>
-                            </div>
+                        {featuredProducts.map((product) => (
+                            <ProductCard key={product._id} product={product} />
                         ))}
+                    </div>
+
+                    <div className="mt-10 flex justify-center">
+                        <Link
+                            to="/catalogo"
+                            className="bg-autumn hover:bg-autumnHover text-smoke font-bold text-xs sm:text-sm uppercase tracking-[0.14em] px-8 py-3.5 rounded-full transition-all duration-200 hover:scale-105 shadow-lg shadow-autumn/25"
+                        >
+                            Ver catálogo completo →
+                        </Link>
                     </div>
                 </div>
             </section>
@@ -249,13 +277,12 @@ export default function Home() {
                                 </a>
                             </li>
                             <li>
-                                <a
-                                    href="#catalogo"
-                                    onClick={(e) => handleNavClick(e, 'catalogo')}
+                                <Link
+                                    to="/catalogo"
                                     className="hover:text-autumn transition-colors"
                                 >
                                     Catálogo de Herramientas
-                                </a>
+                                </Link>
                             </li>
                         </ul>
                     </div>
