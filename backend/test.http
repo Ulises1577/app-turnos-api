@@ -177,3 +177,76 @@ Authorization: {{loginCliente.response.headers.Authorization}}
 ### 7.1 Métricas generales del local (Facturación, turnos de hoy, rating promedio, etc.)
 GET http://localhost:3000/appointments/stats
 Authorization: {{loginAdmin.response.headers.Authorization}}
+
+### ========================================================
+### 8. CATÁLOGO DE HERRAMIENTAS / PRODUCTOS (SPRINT 1)
+### ========================================================
+
+### 8.1 Listar herramientas activas (Público, sin token)
+GET http://localhost:3000/products
+
+### 8.2 Filtrar herramientas por categoría y búsqueda (Público)
+GET http://localhost:3000/products?category=maquinas&search=wahl
+
+### 8.3 Intentar crear herramienta sin token (Debe responder 401)
+POST http://localhost:3000/products
+Content-Type: application/json
+
+{
+    "name": "Wahl Detailer Cordless",
+    "brand": "Wahl",
+    "category": "patilleras",
+    "description": "Patillera profesional inalámbrica de cuchilla en T.",
+    "price": 210000,
+    "stock": 4,
+    "imageUrl": "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=800&q=80"
+}
+
+### 8.4 Intentar crear herramienta como CLIENTE (Debe responder 403)
+POST http://localhost:3000/products
+Content-Type: application/json
+Authorization: {{loginCliente.response.headers.Authorization}}
+
+{
+    "name": "Wahl Detailer Cordless",
+    "brand": "Wahl",
+    "category": "patilleras",
+    "description": "Patillera profesional inalámbrica de cuchilla en T.",
+    "price": 210000,
+    "stock": 4,
+    "imageUrl": "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=800&q=80"
+}
+
+### 8.5 Crear nueva herramienta como ADMIN (Debe responder 201)
+# @name crearProductoAdmin
+POST http://localhost:3000/products
+Content-Type: application/json
+Authorization: {{loginAdmin.response.headers.Authorization}}
+
+{
+    "name": "Wahl Detailer Cordless",
+    "brand": "Wahl",
+    "category": "patilleras",
+    "description": "Patillera profesional inalámbrica de cuchilla en T.",
+    "price": 210000,
+    "stock": 4,
+    "imageUrl": "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=800&q=80"
+}
+
+### 8.6 Obtener detalle de herramienta por ID (Público)
+GET http://localhost:3000/products/{{crearProductoAdmin.response.body._id}}
+
+### 8.7 Actualizar herramienta / stock como ADMIN (Debe responder 200)
+PUT http://localhost:3000/products/{{crearProductoAdmin.response.body._id}}
+Content-Type: application/json
+Authorization: {{loginAdmin.response.headers.Authorization}}
+
+{
+    "price": 220000,
+    "stock": 10
+}
+
+### 8.8 Eliminar herramienta como ADMIN (Debe responder 200)
+DELETE http://localhost:3000/products/{{crearProductoAdmin.response.body._id}}
+Authorization: {{loginAdmin.response.headers.Authorization}}
+

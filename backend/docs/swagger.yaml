@@ -1,0 +1,1067 @@
+openapi: 3.0.0
+info:
+  title: Black Fade API — Barbería, Peluquería y Tienda
+  version: 1.0.0
+  description: >
+    Documentación oficial de la API REST de Black Fade para gestión de usuarios,
+    autenticación, catálogo de servicios, reservas de turnos y tienda de herramientas.
+servers:
+  - url: http://localhost:3000/api
+    description: Servidor local (prefijo /api)
+  - url: http://localhost:3000
+    description: Servidor local (rutas directas)
+
+tags:
+  - name: Auth
+    description: Autenticación e inicio de sesión
+  - name: Users
+    description: Registro, perfiles y administración de usuarios/barberos
+  - name: Services
+    description: Catálogo de servicios de barbería y peluquería
+  - name: Appointments
+    description: Gestión y reserva de turnos
+  - name: Products
+    description: Catálogo y stock de herramientas profesionales
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Recurso no encontrado
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Acceso denegado
+
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: uliadmin
+        password:
+          type: string
+          format: password
+          example: admin
+
+    LoginResponse:
+      type: object
+      properties:
+        username:
+          type: string
+          example: uliadmin
+        role:
+          type: string
+          enum: [admin, barber, client, user]
+          example: admin
+        token:
+          type: string
+          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+    User:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6750a1b2c3d4e5f607080910
+        username:
+          type: string
+          example: barbero_matias
+        displayName:
+          type: string
+          example: Matías López
+        email:
+          type: string
+          format: email
+          example: matias@blackfade.com
+        phone:
+          type: string
+          example: "+5491144556677"
+        role:
+          type: string
+          enum: [admin, barber, client, user]
+          example: barber
+        specialties:
+          type: array
+          items:
+            type: string
+          example: ["Fade", "Barba"]
+
+    UserRegisterInput:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: cliente_nuevo_1
+        displayName:
+          type: string
+          example: Lucas Benítez
+        email:
+          type: string
+          format: email
+          example: lucas_b@correo.com
+        phone:
+          type: string
+          example: "+5491144556677"
+        password:
+          type: string
+          format: password
+          example: cliente123
+
+    UserAdminInput:
+      type: object
+      required:
+        - username
+        - password
+        - role
+      properties:
+        username:
+          type: string
+          example: barbero_nico
+        displayName:
+          type: string
+          example: Nicolás Pérez
+        email:
+          type: string
+          format: email
+          example: nico@blackfade.com
+        phone:
+          type: string
+          example: "+5491122334455"
+        password:
+          type: string
+          format: password
+          example: barbero123
+        role:
+          type: string
+          enum: [admin, barber, client, user]
+          example: barber
+        specialties:
+          type: array
+          items:
+            type: string
+          example: ["Degradado", "Navaja"]
+
+    Service:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6750a1b2c3d4e5f607080911
+        name:
+          type: string
+          example: Corte de Pelo
+        description:
+          type: string
+          example: Corte clásico o fade con terminación a navaja.
+        price:
+          type: number
+          minimum: 0
+          example: 7000
+        durationMinutes:
+          type: number
+          minimum: 10
+          default: 45
+          example: 45
+        isActive:
+          type: boolean
+          default: true
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ServiceInput:
+      type: object
+      required:
+        - name
+        - price
+      properties:
+        name:
+          type: string
+          example: Alisado y Nutrición
+        description:
+          type: string
+          example: Tratamiento capilar con queratina y nutrición profunda.
+        price:
+          type: number
+          minimum: 0
+          example: 12000
+        durationMinutes:
+          type: number
+          minimum: 10
+          example: 60
+        isActive:
+          type: boolean
+          example: true
+
+    Appointment:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6750a1b2c3d4e5f607080912
+        clientName:
+          type: string
+          example: Carlos Gómez
+        clientEmail:
+          type: string
+          format: email
+          example: carlos@correo.com
+        clientPhone:
+          type: string
+          example: "+5491199887766"
+        barberUsername:
+          type: string
+          example: barbero_matias
+        service:
+          type: string
+          example: Corte de Pelo
+        price:
+          type: number
+          example: 7000
+        date:
+          type: string
+          format: date-time
+          example: "2026-12-15T16:00:00.000Z"
+        durationMinutes:
+          type: number
+          example: 40
+        status:
+          type: string
+          enum: [pending, confirmed, completed, cancelled]
+          example: pending
+        notes:
+          type: string
+          example: Corte fade con navaja a los costados.
+        rating:
+          type: object
+          properties:
+            stars:
+              type: integer
+              minimum: 1
+              maximum: 5
+              example: 5
+            comment:
+              type: string
+              example: Impecable atención y puntualidad.
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    AppointmentInput:
+      type: object
+      required:
+        - clientName
+        - barberUsername
+        - service
+        - price
+        - date
+      properties:
+        clientName:
+          type: string
+          example: Carlos Gómez
+        clientEmail:
+          type: string
+          format: email
+          example: carlos@correo.com
+        clientPhone:
+          type: string
+          example: "+5491199887766"
+        barberUsername:
+          type: string
+          example: barbero_matias
+        service:
+          type: string
+          example: Corte de Pelo
+        price:
+          type: number
+          example: 7000
+        date:
+          type: string
+          format: date-time
+          example: "2026-12-15T16:00:00.000Z"
+        durationMinutes:
+          type: number
+          example: 40
+
+    Product:
+      type: object
+      properties:
+        _id:
+          type: string
+          example: 6750a1b2c3d4e5f607080913
+        name:
+          type: string
+          minLength: 3
+          example: Magic Clip Cordless 5 Star
+        brand:
+          type: string
+          example: Wahl
+        category:
+          type: string
+          enum: [maquinas, patilleras, tijeras, afeitado, insumos, accesorios]
+          example: maquinas
+        description:
+          type: string
+          example: Cortadora inalámbrica profesional con cuchilla Stagger-Tooth.
+        price:
+          type: number
+          minimum: 0
+          example: 245000
+        stock:
+          type: number
+          minimum: 0
+          default: 0
+          example: 8
+        imageUrl:
+          type: string
+          example: https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=800&q=80
+        isActive:
+          type: boolean
+          default: true
+          example: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProductInput:
+      type: object
+      required:
+        - name
+        - brand
+        - category
+        - description
+        - price
+        - stock
+        - imageUrl
+      properties:
+        name:
+          type: string
+          minLength: 3
+          example: Wahl Detailer Cordless
+        brand:
+          type: string
+          example: Wahl
+        category:
+          type: string
+          enum: [maquinas, patilleras, tijeras, afeitado, insumos, accesorios]
+          example: patilleras
+        description:
+          type: string
+          example: Patillera profesional inalámbrica de cuchilla en T.
+        price:
+          type: number
+          minimum: 0
+          example: 210000
+        stock:
+          type: number
+          minimum: 0
+          example: 4
+        imageUrl:
+          type: string
+          example: https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=800&q=80
+        isActive:
+          type: boolean
+          default: true
+          example: true
+
+paths:
+  /login:
+    post:
+      tags: [Auth]
+      summary: Iniciar sesión
+      description: Autentica un usuario y devuelve su rol y token Bearer (también enviado en el header Authorization).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Inicio de sesión exitoso
+          headers:
+            Authorization:
+              schema:
+                type: string
+              description: Token Bearer generado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Credenciales inválidas o faltantes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users/register:
+    post:
+      tags: [Users]
+      summary: Registro público de clientes
+      description: Crea una cuenta nueva forzando el rol a client.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegisterInput'
+      responses:
+        '201':
+          description: Cliente registrado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Datos inválidos o usuario existente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users/me:
+    get:
+      tags: [Users]
+      summary: Perfil del usuario autenticado
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Datos del usuario actual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: No autenticado
+        '404':
+          description: Usuario no encontrado
+
+  /users/barbers:
+    get:
+      tags: [Users]
+      summary: Listar barberos disponibles
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de profesionales con rol barber
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '401':
+          description: No autenticado
+
+  /users:
+    get:
+      tags: [Users]
+      summary: Listar todos los usuarios (Solo Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista completa de usuarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado (requiere rol admin)
+    post:
+      tags: [Users]
+      summary: Crear usuario con rol específico (Solo Admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAdminInput'
+      responses:
+        '201':
+          description: Usuario creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Error de validación
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+
+  /users/{username}:
+    get:
+      tags: [Users]
+      summary: Obtener usuario por username (Solo Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: username
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Usuario encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Usuario no encontrado
+    patch:
+      tags: [Users]
+      summary: Actualizar usuario por username (Solo Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: username
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserAdminInput'
+      responses:
+        '200':
+          description: Usuario actualizado correctamente
+        '400':
+          description: Error de validación
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Usuario no encontrado
+    delete:
+      tags: [Users]
+      summary: Eliminar usuario por username (Solo Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: username
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Usuario eliminado correctamente
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Usuario no encontrado
+
+  /services:
+    get:
+      tags: [Services]
+      summary: Listar servicios activos
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de servicios activos ordenados por precio
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+        '401':
+          description: No autenticado
+    post:
+      tags: [Services]
+      summary: Crear un servicio (Solo Admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
+      responses:
+        '201':
+          description: Servicio creado exitosamente
+        '400':
+          description: Error de validación
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+
+  /services/all:
+    get:
+      tags: [Services]
+      summary: Listar todos los servicios incluidos inactivos (Solo Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista completa de servicios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+
+  /services/{id}:
+    patch:
+      tags: [Services]
+      summary: Actualizar un servicio (Solo Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceInput'
+      responses:
+        '200':
+          description: Servicio actualizado exitosamente
+        '400':
+          description: Error de validación
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Servicio no encontrado
+    delete:
+      tags: [Services]
+      summary: Eliminar un servicio (Solo Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Servicio eliminado correctamente
+        '400':
+          description: Error al eliminar
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Servicio no encontrado
+
+  /appointments/stats:
+    get:
+      tags: [Appointments]
+      summary: Obtener métricas del dashboard (Solo Admin)
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Estadísticas generales de turnos y facturación
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+
+  /appointments:
+    get:
+      tags: [Appointments]
+      summary: Listar turnos filtrados por rol
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, confirmed, completed, cancelled]
+        - in: query
+          name: barberUsername
+          schema:
+            type: string
+        - in: query
+          name: date
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de turnos según permisos del usuario
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Appointment'
+        '401':
+          description: No autenticado
+    post:
+      tags: [Appointments]
+      summary: Agendar un nuevo turno
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AppointmentInput'
+      responses:
+        '201':
+          description: Turno creado exitosamente
+        '400':
+          description: Colisión de horario o datos inválidos
+        '401':
+          description: No autenticado
+
+  /appointments/{id}:
+    get:
+      tags: [Appointments]
+      summary: Obtener detalle de un turno
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detalle del turno
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Appointment'
+        '401':
+          description: No autenticado
+        '404':
+          description: Turno no encontrado
+    delete:
+      tags: [Appointments]
+      summary: Eliminar un turno (Solo Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Turno eliminado correctamente
+        '400':
+          description: Error al eliminar
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Turno no encontrado
+
+  /appointments/{id}/status:
+    patch:
+      tags: [Appointments]
+      summary: Cambiar estado de un turno
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [pending, confirmed, completed, cancelled]
+                  example: confirmed
+      responses:
+        '200':
+          description: Estado del turno actualizado correctamente
+        '400':
+          description: Transición o estado inválido
+        '401':
+          description: No autenticado
+        '404':
+          description: Turno no encontrado
+
+  /appointments/{id}/notes:
+    patch:
+      tags: [Appointments]
+      summary: Actualizar notas técnicas del corte (Barbero o Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - notes
+              properties:
+                notes:
+                  type: string
+                  example: Corte fade con navaja a los costados y texturizado arriba.
+      responses:
+        '200':
+          description: Notas actualizadas correctamente
+        '400':
+          description: Error de validación
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Turno no encontrado
+
+  /appointments/{id}/rating:
+    post:
+      tags: [Appointments]
+      summary: Calificar un turno completado (Cliente)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - stars
+              properties:
+                stars:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                  example: 5
+                comment:
+                  type: string
+                  example: Impecable atención, puntual y muy profesional.
+      responses:
+        '200':
+          description: Calificación registrada exitosamente
+        '400':
+          description: Turno no completado o calificación inválida
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Turno no encontrado
+
+  /products:
+    get:
+      tags: [Products]
+      summary: Listar herramientas del catálogo (Público)
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+            enum: [todas, maquinas, patilleras, tijeras, afeitado, insumos, accesorios]
+          description: Filtrar por categoría
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Búsqueda por nombre o marca
+        - in: query
+          name: includeInactive
+          schema:
+            type: boolean
+            default: false
+          description: Incluir productos inactivos si es true
+      responses:
+        '200':
+          description: Listado de herramientas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+    post:
+      tags: [Products]
+      summary: Crear una nueva herramienta (Solo Admin)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '201':
+          description: Herramienta creada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Error de validación
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+
+  /products/{id}:
+    get:
+      tags: [Products]
+      summary: Obtener detalle de una herramienta por ID (Público)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detalle de la herramienta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: ID inválido
+        '404':
+          description: Herramienta no encontrada
+    put:
+      tags: [Products]
+      summary: Actualizar datos o stock de una herramienta (Solo Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+      responses:
+        '200':
+          description: Herramienta actualizada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Error de validación
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Herramienta no encontrada
+    delete:
+      tags: [Products]
+      summary: Eliminar una herramienta (Solo Admin)
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Herramienta eliminada correctamente
+        '400':
+          description: ID inválido
+        '401':
+          description: No autenticado
+        '403':
+          description: Acceso denegado
+        '404':
+          description: Herramienta no encontrada

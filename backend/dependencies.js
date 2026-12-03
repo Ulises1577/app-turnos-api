@@ -12,11 +12,15 @@ import AppointmentService from './services/appointment_service.js';
 import ServiceModel from './mongo_models/service_mongo.js';
 import ServiceService from './services/service_service.js';
 
+import { ProductModel } from './mongo_models/product_mongo.js';
+import { ProductService } from './services/product_service.js';
+
 const userService = new UserService(UserModel);
 const sessionService = new SessionService(sessionMongo);
 const loginService = new LoginService(userService, sessionService);
 const appointmentService = new AppointmentService(AppointmentModel, UserModel);
 const serviceService = new ServiceService(ServiceModel);
+const productService = new ProductService(ProductModel);
 
 export default {
     userService,
@@ -24,7 +28,9 @@ export default {
     loginService,
     appointmentService,
     serviceService,
+    productService,
     UserModel,
     AppointmentModel,
-    ServiceModel
+    ServiceModel,
+    ProductModel
 };

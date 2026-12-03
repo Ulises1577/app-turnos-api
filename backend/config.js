@@ -1,5 +1,11 @@
-const config = {
-    port: 3000,
-    dbConnection: 'mongodb://admin:password123@127.0.0.1:27017/mi_base_de_datos?authSource=admin'
+import 'dotenv/config';
+
+const uri = process.env.MONGO_URI || 'mongodb://localhost:27017/black_fade';
+
+export const config = {
+  port: process.env.PORT || 3000,
+  dbConnection: uri,
+  mongoUri: uri,
 };
+
 export default config;
