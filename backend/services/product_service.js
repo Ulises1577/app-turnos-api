@@ -45,17 +45,66 @@ export class ProductService {
    * Crea una nueva herramienta en el catálogo.
    */
   async create(data) {
-    const newProduct = new this.productModel(data);
+    const payload = {
+      name: data.name,
+      brand: data.brand,
+      category: data.category,
+      description: data.description,
+      price: data.price !== undefined ? Number(data.price) : data.price,
+      stock: data.stock !== undefined ? Number(data.stock) : 0,
+      imageUrl: data.imageUrl ?? data.image,
+      discountPercentage:
+        data.discountPercentage !== undefined && data.discountPercentage !== ''
+          ? Number(data.discountPercentage)
+          : 0,
+      isActive: data.isActive !== undefined ? data.isActive : true,
+    };
+
+    const newProduct = new this.productModel(payload);
     return await newProduct.save();
   }
 
   /**
-   * Actualiza los datos o stock de una herramienta existente.
+   * Actualiza los datos, stock u oferta de una herramienta existente.
    */
   async update(id, data) {
+    const allowedFields = [
+      'name',
+      'brand',
+      'category',
+      'description',
+      'price',
+      'stock',
+      'imageUrl',
+      'discountPercentage',
+      'isActive',
+    ];
+
+    const updateData = {};
+    for (const field of allowedFields) {
+      if (data[field] !== undefined) {
+        updateData[field] = data[field];
+      }
+    }
+
+    if (updateData.imageUrl === undefined && typeof data.image === 'string') {
+      updateData.imageUrl = data.image;
+    }
+
+    if (updateData.price !== undefined) {
+      updateData.price = Number(updateData.price);
+    }
+    if (updateData.stock !== undefined) {
+      updateData.stock = Number(updateData.stock);
+    }
+    if (updateData.discountPercentage !== undefined) {
+      updateData.discountPercentage =
+        updateData.discountPercentage === '' ? 0 : Number(updateData.discountPercentage);
+    }
+
     const updated = await this.productModel.findByIdAndUpdate(
       id,
-      { $set: data },
+      { $set: updateData },
       { new: true, runValidators: true }
     );
 

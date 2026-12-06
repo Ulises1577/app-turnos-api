@@ -42,6 +42,12 @@ const productSchema = new mongoose.Schema(
       required: [true, 'La imagen del producto es obligatoria'],
       trim: true,
     },
+    discountPercentage: {
+      type: Number,
+      default: 0,
+      min: [0, 'El descuento no puede ser negativo'],
+      max: [99, 'El descuento no puede superar el 99%'],
+    },
     isActive: {
       type: Boolean,
       default: true,

@@ -30,6 +30,7 @@ export class ServiceService {
             description: data.description || '',
             price: Number(data.price),
             durationMinutes: data.durationMinutes ? Number(data.durationMinutes) : 45,
+            image: typeof data.image === 'string' ? data.image.trim() : (typeof data.imageUrl === 'string' ? data.imageUrl.trim() : ''),
             isActive: data.isActive !== undefined ? data.isActive : true
         });
 
@@ -37,9 +38,17 @@ export class ServiceService {
     }
 
     async updateService(id, data) {
+        const updatePayload = { ...data };
+        if (typeof updatePayload.image === 'string') {
+            updatePayload.image = updatePayload.image.trim();
+        } else if (typeof updatePayload.imageUrl === 'string') {
+            updatePayload.image = updatePayload.imageUrl.trim();
+            delete updatePayload.imageUrl;
+        }
+
         return await this.serviceModel.findByIdAndUpdate(
             id,
-            data,
+            updatePayload,
             { new: true, runValidators: true }
         );
     }

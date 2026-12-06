@@ -34,6 +34,12 @@ export default function ProductCard({ product, onAddToCart }) {
     const isOutOfStock = stock <= 0;
     const stockBadge = getStockBadge(stock);
     const categoryLabel = categoryLabels[product.category] || product.category || 'Herramienta';
+    const basePrice = Number(product.price || 0);
+    const discountPercentage = Math.min(99, Math.max(0, Number(product.discountPercentage || 0)));
+    const hasDiscount = discountPercentage > 0;
+    const finalPrice = hasDiscount
+        ? Math.round(basePrice * (1 - discountPercentage / 100))
+        : basePrice;
 
     return (
         <article className="bg-cartoon border border-subtle hover:border-autumn rounded-xl p-5 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 group">
@@ -50,6 +56,11 @@ export default function ProductCard({ product, onAddToCart }) {
                             isOutOfStock ? 'opacity-50 grayscale' : 'group-hover:scale-105'
                         }`}
                     />
+                    {hasDiscount && (
+                        <span className="absolute top-2.5 left-2.5 z-10 bg-autumn text-smoke border border-autumn text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-lg">
+                            -{discountPercentage}% OFF
+                        </span>
+                    )}
                     <span
                         className={`absolute top-2.5 right-2.5 z-10 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full backdrop-blur-sm ${stockBadge.className}`}
                     >
@@ -71,9 +82,20 @@ export default function ProductCard({ product, onAddToCart }) {
             </div>
 
             <div className="pt-3 border-t border-subtle flex items-center justify-between gap-3">
-                <span className="font-extrabold text-lg text-smoke">
-                    ${Number(product.price || 0).toLocaleString('es-AR')}
-                </span>
+                {hasDiscount ? (
+                    <div className="flex flex-col">
+                        <span className="line-through text-zinc-500 text-xs leading-tight">
+                            ${basePrice.toLocaleString('es-AR')}
+                        </span>
+                        <span className="font-extrabold text-lg text-amber-400 leading-tight">
+                            ${finalPrice.toLocaleString('es-AR')}
+                        </span>
+                    </div>
+                ) : (
+                    <span className="font-extrabold text-lg text-smoke">
+                        ${basePrice.toLocaleString('es-AR')}
+                    </span>
+                )}
 
                 <button
                     type="button"

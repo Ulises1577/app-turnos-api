@@ -9,6 +9,7 @@ import Catalog from './pages/Catalog';
 import Users from './pages/Users';
 import Turnos from './pages/Turnos';
 import Services from './pages/Services';
+import InventoryManager from './pages/InventoryManager';
 import ProtectedRoute from './components/ProtectedRoute';
 
 const routes = [
@@ -56,6 +57,14 @@ const routes = [
                 ),
             },
             {
+                path: '/inventario',
+                element: (
+                    <ProtectedRoute allowedRoles={['admin']} redirectTo="/turnos">
+                        <InventoryManager />
+                    </ProtectedRoute>
+                ),
+            },
+            {
                 path: '/users',
                 element: (
                     <ProtectedRoute allowedRoles={['admin']} redirectTo="/turnos">
@@ -67,11 +76,12 @@ const routes = [
                 path: '/about',
                 element: <About />,
             },
-            {
-                path: '*',
-                element: <NotFound />,
-            },
         ],
+    },
+    {
+        // 5. Captura global 404 fuera de layouts restringidos
+        path: '*',
+        element: <NotFound />,
     },
 ];
 

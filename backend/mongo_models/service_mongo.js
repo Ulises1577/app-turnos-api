@@ -6,6 +6,7 @@ const serviceSchema = new Schema({
     description: { type: String, default: '' },
     price: { type: Number, required: true, min: 0 },
     durationMinutes: { type: Number, default: 45, min: 10 },
+    image: { type: String, default: '', trim: true },
     isActive: { type: Boolean, default: true }
 }, {
     timestamps: true,

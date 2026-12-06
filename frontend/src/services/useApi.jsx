@@ -122,6 +122,14 @@ export function ApiProvider({ children }) {
         });
     }
 
+    async function putJson(url, body) {
+        return await request(url, {
+            method: 'PUT',
+            body,
+            json: true,
+        });
+    }
+
     async function deleteJson(url) {
         return await request(url, {
             method: 'DELETE',
@@ -140,6 +148,7 @@ export function ApiProvider({ children }) {
                 post,
                 postJson,
                 patchJson,
+                putJson,
                 deleteJson,
                 authorization,
                 setAuthorization,

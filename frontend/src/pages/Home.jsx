@@ -209,16 +209,22 @@ export default function Home() {
             {/* ========================================================= */}
             <section id="catalogo" className="py-20 lg:py-24 bg-cartoon/40 border-t border-subtle">
                 <div className="max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-12">
-                    <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-                        <div>
-                            <span className="text-xs font-bold uppercase tracking-widest text-autumn">
-                                Equipamiento Profesional
-                            </span>
-                            <h2 className="font-display font-extrabold text-3xl sm:text-4xl uppercase text-smoke mt-1">
-                                Catálogo de Herramientas
+                    <div className="mb-12">
+                        <span className="text-xs font-bold uppercase tracking-widest text-autumn">
+                            Equipamiento Profesional
+                        </span>
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 mt-1">
+                            <h2 className="font-display font-extrabold text-3xl sm:text-4xl uppercase text-smoke">
+                                Herramientas Destacadas
                             </h2>
+                            <Link
+                                to="/catalogo"
+                                className="text-xs sm:text-sm font-semibold text-autumn hover:text-smoke transition-colors whitespace-nowrap"
+                            >
+                                Ver catálogo completo →
+                            </Link>
                         </div>
-                        <p className="text-muted text-sm sm:text-base max-w-lg">
+                        <p className="text-muted text-sm sm:text-base max-w-lg mt-3">
                             Las mismas máquinas y filos que usamos en nuestros sillones, disponibles para tu estación de trabajo.
                         </p>
                     </div>
@@ -227,15 +233,6 @@ export default function Home() {
                         {featuredProducts.map((product) => (
                             <ProductCard key={product._id} product={product} />
                         ))}
-                    </div>
-
-                    <div className="mt-10 flex justify-center">
-                        <Link
-                            to="/catalogo"
-                            className="bg-autumn hover:bg-autumnHover text-smoke font-bold text-xs sm:text-sm uppercase tracking-[0.14em] px-8 py-3.5 rounded-full transition-all duration-200 hover:scale-105 shadow-lg shadow-autumn/25"
-                        >
-                            Ver catálogo completo →
-                        </Link>
                     </div>
                 </div>
             </section>

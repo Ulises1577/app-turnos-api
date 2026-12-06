@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import useApi from '../services/useApi';
 
 const roleLabels = {
@@ -19,9 +19,15 @@ const navLinks = [
 export default function Header() {
     const { currentUser, logout } = useApi();
     const navigate = useNavigate();
+    const { pathname } = useLocation();
     const [userMenuOpen, setUserMenuOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const userMenuRef = useRef(null);
+
+    const isStaff = currentUser?.role === 'admin' || currentUser?.role === 'barber';
+    const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+    const showBackToPanelPill =
+        isStaff && (normalizedPath === '/' || normalizedPath === '/catalogo');
 
     // Listo para conectar con CartContext en el próximo sprint
     const cartCount = 0;
@@ -56,6 +62,7 @@ export default function Header() {
     }
 
     return (
+        <>
         <header className="sticky top-0 z-50 w-full bg-onyx/90 backdrop-blur-md border-b border-subtle">
             <div className="max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-12 h-20 flex items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
                 {/* Izquierda: Logo BF + toggle móvil */}
@@ -196,31 +203,13 @@ export default function Header() {
                                         </span>
                                     </div>
                                     <Link
-                                        to="/turnos"
+                                        to="/user"
                                         role="menuitem"
                                         onClick={() => setUserMenuOpen(false)}
                                         className="block px-4 py-2 text-sm text-muted hover:text-smoke hover:bg-onyx/60 transition-colors"
                                     >
-                                        Mis Turnos
+                                        Mi Perfil
                                     </Link>
-                                    <Link
-                                        to="/servicios"
-                                        role="menuitem"
-                                        onClick={() => setUserMenuOpen(false)}
-                                        className="block px-4 py-2 text-sm text-muted hover:text-smoke hover:bg-onyx/60 transition-colors"
-                                    >
-                                        Servicios
-                                    </Link>
-                                    {currentUser.role === 'admin' && (
-                                        <Link
-                                            to="/users"
-                                            role="menuitem"
-                                            onClick={() => setUserMenuOpen(false)}
-                                            className="block px-4 py-2 text-sm text-muted hover:text-smoke hover:bg-onyx/60 transition-colors"
-                                        >
-                                            Usuarios
-                                        </Link>
-                                    )}
                                     <div className="my-1 border-t border-subtle" />
                                     <button
                                         type="button"
@@ -267,5 +256,15 @@ export default function Header() {
                 </nav>
             )}
         </header>
+
+        {showBackToPanelPill && (
+            <Link
+                to="/turnos"
+                className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 bg-cartoon/95 hover:bg-autumn text-smoke border border-autumn/60 hover:border-autumn px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-2xl backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5"
+            >
+                ← Volver al Panel
+            </Link>
+        )}
+        </>
     );
 }

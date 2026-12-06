@@ -35,9 +35,7 @@
 ### 2.2 Configuración en `backend/.env` y `backend/config.js`
 Crear o actualizar `backend/.env` (verificando que `.env` esté listado en `backend/.gitignore`):
 
-```env
-PORT=3000
-MONGO_URI=mongodb+srv://blackfade_admin:TU_PASSWORD@cluster0.xxxxx.mongodb.net/black_fade?retryWrites=true&w=majority
+```
 ```
 
 En `backend/config.js` (asegurando que cargue variables de entorno o `process.env`):
