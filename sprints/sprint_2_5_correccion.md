@@ -62,3 +62,25 @@ Separar limpiamente la experiencia pública de la administrativa, implementar el
 > 5. Actualizá `@frontend/src/components/ProductCard.jsx` para que, si `discountPercentage > 0`, muestre el badge `-{discountPercentage}% OFF`, el precio original tachado y el precio final con descuento aplicado.
 > 6. No ejecutes comandos en terminal ni levantes servidores.
 - Ruta `/inventario` protegida exclusivamente con `allowedRoles={['admin']}` (sin acceso para `barbero` ni `cliente`).
+
+---
+
+## Parte 3: Barra de Modo Vista Previa en Sitio Público para Admin/Barbero
+
+### Reglas de Arquitectura
+- **En `Header.jsx` (y eliminación de píldora flotante duplicada):**
+  - Cuando un usuario autenticado con rol `admin` o `barbero` visita las rutas públicas (`/` o `/catalogo`), **reemplazar los enlaces centrales habituales** (`Inicio`, `Catálogo`, `Mis Turnos`, `Sobre Nosotros`) y el ícono de carrito por una barra de aviso clara:
+    - Texto informativo sutil: *"Estás previsualizando el sitio público — Para gestionar tus turnos y herramientas, volvé al panel."*
+    - Botón central destacado en `#B45309`: **"← Volver al Panel"** (navega a `/turnos`).
+  - Mantener únicamente el logo `BF` a la izquierda y el menú de perfil/Cerrar Sesión a la derecha.
+  - Eliminar la píldora flotante inferior `"← Volver al Panel"` en `Home.jsx` o `Catalog.jsx` para no duplicar la acción.
+
+### Prompt 3 para Antigravity (Leer desde la línea 66 de `sprint_2_5_correccion.md`)
+> Leé únicamente desde la línea 66 en adelante de `@Sprints/sprint_2_5_correccion.md` y ejecutá la **Parte 3** en el frontend de **Black Fade** (estética Dark Mode Editorial `#121212`, `#1E1E1E`, `#B45309`).
+>
+> **Reglas estrictas para ahorrar tokens:**
+> 1. No leas `backend/`, `node_modules/` ni `package-lock.json`.
+> 2. Leé únicamente `@frontend/src/components/Header.jsx`, `@frontend/src/pages/Home.jsx` y `@frontend/src/pages/Catalog.jsx`.
+> 3. **En `Header.jsx`:** Si el usuario logueado tiene rol `admin` o `barbero`, reemplazá el menú central (`Inicio`, `Catálogo`, `Mis Turnos`, `Sobre Nosotros`) y el carrito por el mensaje *"Estás previsualizando el sitio público — Para gestionar turnos, volvé al panel"* acompañado de un botón central **"← Volver al Panel"** (`/turnos`) en `#B45309`. Conservá el logo `BF` a la izquierda y el perfil/Cerrar Sesión a la derecha.
+> 4. **En `Home.jsx` y `Catalog.jsx`:** Eliminá cualquier botón o píldora flotante duplicada de `"Volver al Panel"` si existiera.
+> 5. No ejecutes comandos en terminal ni levantes servidores.

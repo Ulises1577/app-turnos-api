@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import useApi from '../services/useApi';
 
 const roleLabels = {
@@ -19,15 +19,11 @@ const navLinks = [
 export default function Header() {
     const { currentUser, logout } = useApi();
     const navigate = useNavigate();
-    const { pathname } = useLocation();
     const [userMenuOpen, setUserMenuOpen] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const userMenuRef = useRef(null);
 
     const isStaff = currentUser?.role === 'admin' || currentUser?.role === 'barber';
-    const normalizedPath = pathname.replace(/\/+$/, '') || '/';
-    const showBackToPanelPill =
-        isStaff && (normalizedPath === '/' || normalizedPath === '/catalogo');
 
     // Listo para conectar con CartContext en el próximo sprint
     const cartCount = 0;
@@ -62,43 +58,44 @@ export default function Header() {
     }
 
     return (
-        <>
         <header className="sticky top-0 z-50 w-full bg-onyx/90 backdrop-blur-md border-b border-subtle">
             <div className="max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-12 h-20 flex items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
-                {/* Izquierda: Logo BF + toggle móvil */}
+                {/* Izquierda: Logo BF + toggle móvil (solo para clientes/invitados) */}
                 <div className="flex items-center gap-3 lg:justify-self-start">
-                    <button
-                        type="button"
-                        onClick={() => setMobileMenuOpen((prev) => !prev)}
-                        aria-label="Abrir menú de navegación"
-                        aria-expanded={mobileMenuOpen}
-                        className="md:hidden p-2 -ml-2 rounded-lg text-muted hover:text-smoke hover:bg-cartoon border border-transparent hover:border-subtle transition-colors cursor-pointer"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="w-5 h-5"
-                            aria-hidden="true"
+                    {!isStaff && (
+                        <button
+                            type="button"
+                            onClick={() => setMobileMenuOpen((prev) => !prev)}
+                            aria-label="Abrir menú de navegación"
+                            aria-expanded={mobileMenuOpen}
+                            className="md:hidden p-2 -ml-2 rounded-lg text-muted hover:text-smoke hover:bg-cartoon border border-transparent hover:border-subtle transition-colors cursor-pointer"
                         >
-                            {mobileMenuOpen ? (
-                                <>
-                                    <path d="M18 6 6 18" />
-                                    <path d="m6 6 12 12" />
-                                </>
-                            ) : (
-                                <>
-                                    <path d="M4 6h16" />
-                                    <path d="M4 12h16" />
-                                    <path d="M4 18h16" />
-                                </>
-                            )}
-                        </svg>
-                    </button>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="w-5 h-5"
+                                aria-hidden="true"
+                            >
+                                {mobileMenuOpen ? (
+                                    <>
+                                        <path d="M18 6 6 18" />
+                                        <path d="m6 6 12 12" />
+                                    </>
+                                ) : (
+                                    <>
+                                        <path d="M4 6h16" />
+                                        <path d="M4 12h16" />
+                                        <path d="M4 18h16" />
+                                    </>
+                                )}
+                            </svg>
+                        </button>
+                    )}
 
                     <Link
                         to="/"
@@ -109,53 +106,69 @@ export default function Header() {
                     </Link>
                 </div>
 
-                {/* Centro: Enlaces de navegación */}
-                <nav
-                    aria-label="Navegación principal"
-                    className="hidden md:flex items-center justify-center gap-6 lg:gap-9 xl:gap-12 text-sm"
-                >
-                    {navLinks.map((link) => (
-                        <NavLink
-                            key={link.to}
-                            to={link.to}
-                            end={link.end}
-                            className={({ isActive }) =>
-                                `landing-nav-link whitespace-nowrap ${isActive ? 'active' : ''}`
-                            }
-                        >
-                            {link.label}
-                        </NavLink>
-                    ))}
-                </nav>
-
-                {/* Derecha: Carrito (badge 0) + Iniciar Sesión / Menú de usuario */}
-                <div className="flex items-center justify-end gap-3 sm:gap-4 lg:justify-self-end">
-                    <button
-                        type="button"
-                        onClick={() => navigate('/catalogo')}
-                        aria-label={`Carrito de compras (${cartCount} productos)`}
-                        title={`Carrito (${cartCount})`}
-                        className="relative p-2 rounded-lg text-smoke/85 hover:text-smoke hover:bg-cartoon border border-transparent hover:border-subtle transition-colors cursor-pointer"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.75"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className="w-5 h-5"
-                            aria-hidden="true"
-                        >
-                            <circle cx="9" cy="20" r="1.25" />
-                            <circle cx="18" cy="20" r="1.25" />
-                            <path d="M2.5 3.5h2.75l2.2 11.1a1.5 1.5 0 0 0 1.47 1.2h9.45a1.5 1.5 0 0 0 1.46-1.15l1.37-5.65H6.3" />
-                        </svg>
-                        <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-autumn text-smoke text-[10px] font-bold leading-none flex items-center justify-center">
-                            {cartCount}
+                {/* Centro: Barra de Vista Previa (Admin/Barbero) o Enlaces públicos */}
+                {isStaff ? (
+                    <div className="hidden md:flex items-center justify-center gap-3 bg-cartoon border border-subtle rounded-full pl-4 pr-1.5 py-1.5 min-w-0 max-w-md lg:max-w-xl xl:max-w-2xl">
+                        <span className="text-xs text-muted truncate">
+                            Estás previsualizando el sitio público — Para gestionar tus turnos y herramientas, volvé al panel.
                         </span>
-                    </button>
+                        <Link
+                            to="/turnos"
+                            className="shrink-0 bg-autumn hover:bg-autumnHover text-smoke font-bold text-xs px-4 py-1.5 rounded-full transition-colors whitespace-nowrap shadow-md shadow-autumn/20"
+                        >
+                            ← Volver al Panel
+                        </Link>
+                    </div>
+                ) : (
+                    <nav
+                        aria-label="Navegación principal"
+                        className="hidden md:flex items-center justify-center gap-6 lg:gap-9 xl:gap-12 text-sm"
+                    >
+                        {navLinks.map((link) => (
+                            <NavLink
+                                key={link.to}
+                                to={link.to}
+                                end={link.end}
+                                className={({ isActive }) =>
+                                    `landing-nav-link whitespace-nowrap ${isActive ? 'active' : ''}`
+                                }
+                            >
+                                {link.label}
+                            </NavLink>
+                        ))}
+                    </nav>
+                )}
+
+                {/* Derecha: Carrito (oculto para staff) + Iniciar Sesión / Menú de usuario */}
+                <div className="flex items-center justify-end gap-3 sm:gap-4 lg:justify-self-end">
+                    {!isStaff && (
+                        <button
+                            type="button"
+                            onClick={() => navigate('/catalogo')}
+                            aria-label={`Carrito de compras (${cartCount} productos)`}
+                            title={`Carrito (${cartCount})`}
+                            className="relative p-2 rounded-lg text-smoke/85 hover:text-smoke hover:bg-cartoon border border-transparent hover:border-subtle transition-colors cursor-pointer"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.75"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="w-5 h-5"
+                                aria-hidden="true"
+                            >
+                                <circle cx="9" cy="20" r="1.25" />
+                                <circle cx="18" cy="20" r="1.25" />
+                                <path d="M2.5 3.5h2.75l2.2 11.1a1.5 1.5 0 0 0 1.47 1.2h9.45a1.5 1.5 0 0 0 1.46-1.15l1.37-5.65H6.3" />
+                            </svg>
+                            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-autumn text-smoke text-[10px] font-bold leading-none flex items-center justify-center">
+                                {cartCount}
+                            </span>
+                        </button>
+                    )}
 
                     {currentUser ? (
                         <div className="relative" ref={userMenuRef}>
@@ -203,12 +216,12 @@ export default function Header() {
                                         </span>
                                     </div>
                                     <Link
-                                        to="/user"
+                                        to={isStaff ? '/turnos' : '/user'}
                                         role="menuitem"
                                         onClick={() => setUserMenuOpen(false)}
                                         className="block px-4 py-2 text-sm text-muted hover:text-smoke hover:bg-onyx/60 transition-colors"
                                     >
-                                        Mi Perfil
+                                        {isStaff ? 'Panel Interno' : 'Mi Perfil'}
                                     </Link>
                                     <div className="my-1 border-t border-subtle" />
                                     <button
@@ -234,8 +247,23 @@ export default function Header() {
                 </div>
             </div>
 
-            {/* Menú móvil desplegable */}
-            {mobileMenuOpen && (
+            {/* Aviso de Vista Previa en móvil para Admin/Barbero */}
+            {isStaff && (
+                <div className="md:hidden border-t border-subtle bg-cartoon px-4 py-2.5 flex items-center justify-between gap-3">
+                    <span className="text-[11px] text-muted leading-snug">
+                        Estás previsualizando el sitio público — Para gestionar tus turnos y herramientas, volvé al panel.
+                    </span>
+                    <Link
+                        to="/turnos"
+                        className="shrink-0 bg-autumn hover:bg-autumnHover text-smoke font-bold text-xs px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap"
+                    >
+                        ← Volver al Panel
+                    </Link>
+                </div>
+            )}
+
+            {/* Menú móvil desplegable (solo para clientes/invitados) */}
+            {!isStaff && mobileMenuOpen && (
                 <nav
                     aria-label="Navegación móvil"
                     className="md:hidden border-t border-subtle bg-onyx px-6 py-4 flex flex-col gap-3 text-sm"
@@ -256,15 +284,5 @@ export default function Header() {
                 </nav>
             )}
         </header>
-
-        {showBackToPanelPill && (
-            <Link
-                to="/turnos"
-                className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 bg-cartoon/95 hover:bg-autumn text-smoke border border-autumn/60 hover:border-autumn px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider shadow-2xl backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5"
-            >
-                ← Volver al Panel
-            </Link>
-        )}
-        </>
     );
 }
